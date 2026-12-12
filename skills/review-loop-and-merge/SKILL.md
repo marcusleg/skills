@@ -17,7 +17,7 @@ Two rules cover every change you make to the PR:
 - **Follow-up commits**: the PR opened with a tidy history, and the reviewer has read it. Each fix, for a finding or a nit, is a new commit on top whose message says what it fixes.
 - **Checks**: before every push, run the checks the repository's agent instructions (`AGENTS.md`, `CLAUDE.md`) require; all pass.
 
-**Hand back** when the loop cannot go on without the user: comment on the PR what is open, ask the user in this session and end your turn. The PR stays open and the reviewer stays live.
+**Hand back** when the loop cannot go on without the user: comment on the PR what is open, ask the user in this session and end your turn. The PR stays open, and the reviewer stays live until your session ends: a later session starts a new one.
 
 ## 1. Review rounds
 
