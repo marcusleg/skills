@@ -8,6 +8,12 @@ These skills started out scattered across individual repositories. This repo col
 
 This collection builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) (`mattpocock-skills` from the `mattpocock` marketplace). The plugin declares it as a dependency, so installing this plugin installs it too.
 
+## Requirements
+
+The skills assume you work in herdr and that its `hc` CLI is on the `PATH`. They use it to run and talk to other agents, and are not written to work without it.
+
+They also use the GitHub CLI, `gh`, signed in to the account that owns the pull requests.
+
 ## Installation
 
 ```
@@ -22,4 +28,4 @@ This collection builds on [Matt Pocock's skills](https://github.com/mattpocock/s
 
 ## Skills
 
-_None yet._
+- [`review-loop-and-merge`](skills/review-loop-and-merge/SKILL.md): puts the current branch's open PR through up to 3 review rounds by a reviewer agent in its own `hc` terminal, resolves the reviewer's nits, then merges the PR once CI is green. Run it as `/marcusleg-skills:review-loop-and-merge`. Running it is your permission to merge: it does not ask again. It expects the repository's CI to report checks on the PR.
