@@ -68,7 +68,7 @@ Done when the PR is approved and every nit is fixed or answered, with the fixes 
 
 1. **Sync** as in a review round. A rebase or a check that needed code changes needs another review round, counted toward the PR's 3: once the reviewer approves, come back to this step. A clean rebase needs none.
 2. **Wait for CI**: `gh pr checks <pr> --watch`. A failure that needs a code fix needs another review round, as in step 1. The checks take a moment to appear after a push: while it reports none, try again for up to 2 minutes. A PR that still has none is outside what this skill merges, so hand back.
-3. **Merge** with the repository's method: `viewerDefaultMergeMethod` is `MERGE`, `SQUASH` or `REBASE`, so run `gh pr merge <pr> --merge|--squash|--rebase`. When GitHub refuses the merge (a required approval, a merge queue), hand back: the repository's protections stay in force.
+3. **Merge** with the repository's method: `viewerDefaultMergeMethod` is `MERGE`, `SQUASH` or `REBASE`, so run `gh pr merge <pr> --merge|--squash|--rebase`. When GitHub refuses the merge (a required approval, for one), hand back: the repository's protections stay in force.
 4. **Close the reviewer**: `hc kill <reviewer>`, then `hc rm <reviewer>`, which also closes its tab.
 
 Done when `gh pr view <pr> --json state` gives `MERGED` and `hc ls` no longer lists the reviewer. Report the PR's URL, the review rounds it took and the nits you answered instead of fixing.
