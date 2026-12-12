@@ -71,4 +71,4 @@ Done when the PR is approved and every nit is fixed or answered, with the fixes 
 3. **Merge** with the repository's method: `viewerDefaultMergeMethod` is `MERGE`, `SQUASH` or `REBASE`, so run `gh pr merge <pr> --merge|--squash|--rebase`. When GitHub refuses the merge (a required approval, for one), hand back: the repository's protections stay in force.
 4. **Close the reviewer**: `hc kill <reviewer>`, then `hc rm <reviewer>`, which also closes its tab.
 
-Done when `gh pr view <pr> --json state` gives `MERGED` and `hc ls` no longer lists the reviewer. Report the PR's URL, the review rounds it took and the nits you answered instead of fixing.
+Done when `gh pr view <pr> --json state` gives `MERGED` and `hc ls --all` no longer lists the reviewer. Report the PR's URL, the review rounds it took and the nits you answered instead of fixing.
