@@ -1,0 +1,36 @@
+# skills
+
+A personal collection of [Claude Code](https://claude.com/claude-code) skills, packaged as a plugin.
+
+These skills started out scattered across individual repositories. This repo collects them in one place, reworked to be generic enough to reuse across projects.
+
+## Dependencies
+
+This collection builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) (`mattpocock-skills` from the `mattpocock` marketplace). The plugin declares it as a dependency, so installing this plugin installs it too.
+
+## Installation
+
+```
+/plugin install marcusleg-skills --marketplace marcusleg/skills
+```
+
+Or in two steps:
+
+```
+/plugin marketplace add marcusleg/skills
+/plugin install marcusleg-skills@marcusleg
+```
+
+## Layout
+
+- `.claude-plugin/marketplace.json`: the `marcusleg` marketplace, which lists the single plugin at the repo root.
+- `.claude-plugin/plugin.json`: the `marcusleg-skills` plugin and its dependency on `mattpocock-skills@mattpocock`.
+- `skills/<name>/SKILL.md`: one directory per skill. Claude Code finds these automatically, so they don't need to be listed in the manifest.
+
+## Skills
+
+_None yet._
+
+## License
+
+[MIT](LICENSE)
