@@ -1,0 +1,24 @@
+name: Validate Plugin
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Plugin
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # Unpinned on purpose: the plugin has to load in the Claude Code people
+      # install today.
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+      # Checks the marketplace and plugin manifests and the skills' frontmatter.
+      # Needs no sign-in. Warnings pass: the plugin has no version or icon.
+      - name: Validate Plugin
+        run: claude plugin validate .
