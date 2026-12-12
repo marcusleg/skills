@@ -10,7 +10,7 @@ You are the **author** of the current branch's open PR. A **reviewer** in a herd
 
 Invoking this skill is the user's permission to merge: once the reviewer approves and CI is green, merge without asking again.
 
-Once per run, read the PR with `gh pr view --json number,url,state,baseRefName` and the repository with `gh repo view --json nameWithOwner,viewerDefaultMergeMethod`. `<base>` is the PR's base branch and `<repo>` the `nameWithOwner`. With no open PR for the branch there is nothing to review: tell the user and stop.
+Once per run, read the PR with `gh pr view --json number,url,state,baseRefName` and the repository with `gh repo view --json nameWithOwner,viewerDefaultMergeMethod`. `<pr>` is the PR's `number`, `<base>` its base branch and `<repo>` the `nameWithOwner`. With no open PR for the branch there is nothing to review: tell the user and stop.
 
 Two rules cover every change you make to the PR:
 
