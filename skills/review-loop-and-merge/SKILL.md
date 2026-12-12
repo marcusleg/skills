@@ -21,7 +21,7 @@ Two rules cover every change you make to the PR:
 
 ## 1. Review rounds
 
-A **verdict comment** is a PR comment whose last line is exactly `Verdict: APPROVE` or `Verdict: CHANGES REQUESTED`; other comments may mention `Verdict:`. Up to **3 review rounds** per PR, one per verdict comment. Each round:
+A **verdict comment** is a PR comment from your own GitHub account (`gh api user --jq .login`), which the reviewer posts with, whose last line is exactly `Verdict: APPROVE` or `Verdict: CHANGES REQUESTED`. Comments from other accounts never count, and other comments may mention `Verdict:`. Up to **3 review rounds** per PR, one per verdict comment. Each round:
 
 1. **Sync**: `git fetch origin <base>`, rebase onto `origin/<base>`, run the checks and `git push --force-with-lease`. Fetching only the base keeps the lease meaningful: a push it rejects means someone else pushed to the PR's branch, so hand back.
 2. **Find the reviewer**: the live terminal that `hc ls --json --label review-loop.repo=<repo> --label review-loop.pr=<pr>` lists. With none, start one and wait until it is ready for input:
@@ -41,7 +41,7 @@ A **verdict comment** is a PR comment whose last line is exactly `Verdict: APPRO
 
    A `timeout` reason means it is still working: run `hc wait <reviewer>` in a new tool call, again until its turn ends.
 
-4. **Read the verdict**: the last line of the newest verdict comment created after the time you noted (`createdAt` in `gh pr view --json comments`).
+4. **Read the verdict**: the last line of the newest verdict comment created after the time you noted (`createdAt` and `author.login` in `gh pr view --json comments`).
    - `Verdict: APPROVE`: go to step 2, Nits.
    - `Verdict: CHANGES REQUESTED`: address each finding in a follow-up commit, or answer why not in a PR comment. Then start the next round.
    - No such comment: the reviewer stopped without a verdict, and `hc read <reviewer>` shows why. Request the review again once, then hand back.
