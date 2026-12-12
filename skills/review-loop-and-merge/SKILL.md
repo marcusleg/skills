@@ -44,7 +44,7 @@ A **verdict comment** is a PR comment from your own GitHub account (`gh api user
    A `timeout` reason means it is still working: run `hc wait <reviewer>` in a new tool call, again until its turn ends.
 
 4. **Read the verdict**: the last line of the newest verdict comment created after the time you noted (`createdAt` and `author.login` in `gh pr view --json comments`).
-   - `Verdict: APPROVE`: go to step 2, Nits.
+   - `Verdict: APPROVE`: go to section 2, Nits.
    - `Verdict: CHANGES REQUESTED`: address each finding in a follow-up commit, or answer why not in a PR comment. Then start the next round.
    - No such comment: the reviewer's turn ended without a verdict. `hc get <reviewer>` and `hc read <reviewer>` show where it stands:
      - working again: `hc wait <reviewer>`, then read the verdict again.
@@ -60,7 +60,7 @@ After the third round without an approval, or when a change needs a review round
 - **Fix** a nit whose change is local and keeps behavior the same: a comment, doc line, name, type or small readability edit.
 - **Answer** the others in one PR comment, one line each: why not now.
 
-The fixes get no new review: run the checks and `git push`. A fix that turns out to change behavior goes back to step 1 for another round.
+The fixes get no new review: run the checks and `git push`. A fix that turns out to change behavior goes back to section 1 for another round.
 
 Done when the PR is approved and every nit is fixed or answered, with the fixes pushed.
 
