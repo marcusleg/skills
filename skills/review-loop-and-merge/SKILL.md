@@ -44,7 +44,7 @@ A **verdict comment** is a PR comment from your own GitHub account (`gh api user
 4. **Read the verdict**: the last line of the newest verdict comment created after the time you noted (`createdAt` and `author.login` in `gh pr view --json comments`).
    - `Verdict: APPROVE`: go to step 2, Nits.
    - `Verdict: CHANGES REQUESTED`: address each finding in a follow-up commit, or answer why not in a PR comment. Then start the next round.
-   - No such comment: the reviewer stopped without a verdict, and `hc read <reviewer>` shows why. Request the review again once, then hand back.
+   - No such comment: the reviewer's turn ended without a verdict, and `hc read <reviewer>` shows why. While it waits on its own sub-agents, the review is still running: `hc wait --children any` returns when its next turn ends, then read the verdict again. Otherwise request the review again once, then hand back.
 
 After the third round without an approval, or when a change needs a review round and 3 have already run, hand back, listing the open findings or the unreviewed change.
 

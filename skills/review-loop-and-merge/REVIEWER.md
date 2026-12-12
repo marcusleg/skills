@@ -14,4 +14,4 @@ The author's requests arrive as `<hc from="...">` messages. You run unattended: 
 
    Between the findings and the verdict line, list **nits**: local edits that keep behavior the same (a comment, doc line, name, type or small readability edit), with file and line. The author resolves them after approval without another review, so anything that would change behavior is a finding. Nits never block the verdict.
 
-Done when the comment is posted. End your turn; the author sends the next round here if there is one.
+Done when the comment is posted. The author reads the end of your turn as the end of the review, so keep the turn open until then: when the sub-agents of `/mattpocock-skills:code-review` run in the background, wait for their reports within the turn. Then end your turn; the author sends the next round here if there is one.
