@@ -55,7 +55,7 @@ After the third round without an approval, or when a change needs a review round
 
 ## 2. Nits
 
-**Boy Scout rule**, scoped to the reviewer's nits: the PR leaves with every nit resolved.
+**Boy Scout rule**, scoped to the reviewer's nits: the PR leaves with every nit resolved. The nits of every verdict comment count, those listed under a `Verdict: CHANGES REQUESTED` too.
 
 - **Fix** a nit whose change is local and keeps behavior the same: a comment, doc line, name, type or small readability edit.
 - **Answer** the others in one PR comment, one line each: why not now.
