@@ -10,7 +10,7 @@ This collection builds on [Matt Pocock's skills](https://github.com/mattpocock/s
 
 ## Requirements
 
-The skills assume you work in herdr and that its `hc` CLI is on the `PATH`. They use it to run and talk to other agents, and are not written to work without it.
+The skills assume you work in herdr, with its `hc` and `herdr-app` CLIs on the `PATH`. They use `hc` to run and talk to other agents and `herdr-app` to show those agents in your window, and are not written to work without them.
 
 They also use the GitHub CLI, `gh`, signed in to the account that owns the pull requests.
 
