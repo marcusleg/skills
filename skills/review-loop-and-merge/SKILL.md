@@ -1,12 +1,12 @@
 ---
 name: review-loop-and-merge
-description: Put the current branch's open PR through up to 3 review rounds by a reviewer in its own hc terminal, resolve its nits, then merge it once CI is green.
+description: Put the current branch's open PR through up to 3 review rounds by a reviewer in its own herdr tab, resolve its nits, then merge it once CI is green.
 disable-model-invocation: true
 ---
 
 # Review loop and merge
 
-You are the **author** of the current branch's open PR. A **reviewer** in its own `hc` terminal judges it, following [`REVIEWER.md`](REVIEWER.md); you change the code. One reviewer serves every round, so it checks its earlier findings.
+You are the **author** of the current branch's open PR. A **reviewer** in a herdr tab beside yours judges it, following [`REVIEWER.md`](REVIEWER.md); you change the code. One reviewer serves every round, so it checks its earlier findings.
 
 Invoking this skill is the user's permission to merge: once the reviewer approves and CI is green, merge without asking again.
 
@@ -29,11 +29,13 @@ A **verdict comment** is a PR comment from your own GitHub account (`gh api user
    ```sh
    hc run --bg --no-notify \
      --label review-loop.repo=<repo> --label review-loop.pr=<pr> \
+     --label herdr.space=<space> \
      claude --model <model> --effort high --permission-mode auto
    hc wait <reviewer>
+   herdr-app do tab.rename --id adopt:tb:<reviewer> --name "review #<pr>"
    ```
 
-   `<reviewer>` is the `address` that `hc run` prints. `<model>` is `fable` when you run on Fable, otherwise `opus`: never weaker than Opus, since its approval leads to an unattended merge.
+   `<reviewer>` is the `address` that `hc run` prints. `<space>` is the `herdr.space` label in `hc get "$HC_TERMINAL_ID"`: carrying it, the reviewer opens in a new tab of your space, where the user can watch it, and the rename names that tab. `<model>` is `fable` when you run on Fable, otherwise `opus`: never weaker than Opus, since its approval leads to an unattended merge.
 
 3. **Request a review**, noting the time first (`date -u +%FT%TZ`): `hc send --wait <reviewer> "<request>"`.
    - To a reviewer you just started: `Review PR #<pr>. Follow <reviewer-md>.` and nothing more, so it judges the PR on its own reading. `<reviewer-md>` is `${CLAUDE_SKILL_DIR}/REVIEWER.md` as an absolute path. A reviewer started in a later round reads the earlier verdicts from the PR.
@@ -64,6 +66,6 @@ Done when the PR is approved and every nit is fixed or answered, with the fixes 
 1. **Sync** as in a review round. A rebase or a check that needed code changes needs another review round, counted toward the PR's 3: once the reviewer approves, come back to this step. A clean rebase needs none.
 2. **Wait for CI**: `gh pr checks <pr> --watch`. The checks take a moment to appear after a push: while it reports none, try again for up to 2 minutes. A PR that still has none is outside what this skill merges, so hand back. A failure that needs a code fix goes back to a review round the same way.
 3. **Merge** with the repository's method: `viewerDefaultMergeMethod` is `MERGE`, `SQUASH` or `REBASE`, so run `gh pr merge <pr> --merge|--squash|--rebase`. When GitHub refuses the merge (a required approval, a merge queue), hand back: the repository's protections stay in force.
-4. **Close the reviewer**: `hc kill <reviewer>`, then `hc rm <reviewer>`.
+4. **Close the reviewer**: `hc kill <reviewer>`, then `hc rm <reviewer>`, which also closes its tab.
 
 Done when `gh pr view <pr> --json state` gives `MERGED` and `hc ls` no longer lists the reviewer. Report the PR's URL, the review rounds it took and the nits you answered instead of fixing.

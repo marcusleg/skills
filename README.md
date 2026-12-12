@@ -28,4 +28,4 @@ They also use the GitHub CLI, `gh`, signed in to the account that owns the pull 
 
 ## Skills
 
-- [`review-loop-and-merge`](skills/review-loop-and-merge/SKILL.md): puts the current branch's open PR through up to 3 review rounds by a reviewer agent in its own `hc` terminal, resolves the reviewer's nits, then merges the PR once CI is green. Run it as `/marcusleg-skills:review-loop-and-merge`. Running it is your permission to merge: it does not ask again. It expects the repository's CI to report checks on the PR.
+- [`review-loop-and-merge`](skills/review-loop-and-merge/SKILL.md): puts the current branch's open PR through up to 3 review rounds by a reviewer agent in its own herdr tab, resolves the reviewer's nits, then merges the PR once CI is green. Run it as `/marcusleg-skills:review-loop-and-merge`. Running it is your permission to merge: it does not ask again. It expects the repository's CI to report checks on the PR.
