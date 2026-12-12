@@ -23,7 +23,7 @@ Two rules cover every change you make to the PR:
 
 A **verdict comment** is a PR comment whose last line is exactly `Verdict: APPROVE` or `Verdict: CHANGES REQUESTED`; other comments may mention `Verdict:`. Up to **3 review rounds** per PR, one per verdict comment. Each round:
 
-1. **Sync**: `git fetch`, rebase onto `origin/<base>`, run the checks and `git push --force-with-lease`.
+1. **Sync**: `git fetch origin <base>`, rebase onto `origin/<base>`, run the checks and `git push --force-with-lease`. Fetching only the base keeps the lease meaningful: a push it rejects means someone else pushed to the PR's branch, so hand back.
 2. **Find the reviewer**: the live terminal that `hc ls --json --label review-loop.repo=<repo> --label review-loop.pr=<pr>` lists. With none, start one and wait until it is ready for input:
 
    ```sh
