@@ -1,4 +1,4 @@
-# skills
+# marcusleg skills
 
 A personal collection of [Claude Code](https://claude.com/claude-code) skills, packaged as a plugin.
 
@@ -14,13 +14,6 @@ This collection builds on [Matt Pocock's skills](https://github.com/mattpocock/s
 /plugin install marcusleg-skills --marketplace marcusleg/skills
 ```
 
-Or in two steps:
-
-```
-/plugin marketplace add marcusleg/skills
-/plugin install marcusleg-skills@marcusleg
-```
-
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the `marcusleg` marketplace, which lists the single plugin at the repo root.
@@ -30,7 +23,3 @@ Or in two steps:
 ## Skills
 
 _None yet._
-
-## License
-
-[MIT](LICENSE)
