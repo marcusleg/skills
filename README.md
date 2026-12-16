@@ -1,6 +1,6 @@
 # marcusleg skills
 
-Opinionated [Claude Code](https://claude.com/claude-code) skills for anyone who works with [Matt Pocock's skills](https://github.com/mattpocock/skills). His skills take an issue from idea to a ticket that is ready for an agent; these pick up from there: a foreman hands ready issues to agents that work in parallel, and each pull request goes through review by another agent before it merges.
+Opinionated [Claude Code](https://claude.com/claude-code) skills for automated agentic workflows, built on [Matt Pocock's skills](https://github.com/mattpocock/skills): agents pick up ready issues, review each other's pull requests and merge them.
 
 They follow one way of working: issues and pull requests on GitHub, Matt Pocock's triage labels deciding what an agent may pick up, and agents running in herdr. Any repository set up that way can use them.
 

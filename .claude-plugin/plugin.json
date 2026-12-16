@@ -1,7 +1,7 @@
 {
   "name": "marcusleg-skills",
   "version": "0.1.0",
-  "description": "Opinionated agent skills built on Matt Pocock's skills: an agent-reviewed path from pull request to merge, and a foreman that hands ready issues to agents.",
+  "description": "Opinionated skills for automated agentic workflows, built on Matt Pocock's skills: agents pick up ready issues, review each other's pull requests and merge them.",
   "author": {
     "name": "Marcus Legendre",
     "url": "https://github.com/marcusleg"
