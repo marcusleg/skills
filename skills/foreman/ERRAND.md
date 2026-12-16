@@ -1,6 +1,6 @@
 # Errands
 
-An **errand** is any task the user asks the foreman to hand to another agent: triage an issue, investigate a bug, try out an idea. Like an implementer, it runs in its own worktree and herdr space. Unlike one, it takes no slot and gets no `WORKER.md`: its instructions are the user's request.
+An **errand** is any task the user asks the foreman to hand to another agent: triage an issue, investigate a bug, try out an idea. Like an implementer, it is an agent ([`SKILL.md`](SKILL.md#agents)) with its own worktree. Unlike one, it takes no slot and gets no `WORKER.md`: its instructions are the user's request.
 
 Run from the main checkout, after the setup at the start of a pass in [`SKILL.md`](SKILL.md).
 
@@ -10,27 +10,17 @@ Retry a failed step once; if it fails again, report its error and leave whatever
 
 1. **Slug**: a short kebab-case name for the task, such as `triage-941`. The worktree is `~/.herdr/worktrees/<repo>/errand-<slug>`; when it exists, pick another slug.
 2. **Worktree**: `git worktree add --detach <worktree> "origin/$default"`. The errand creates a branch itself when it commits.
-3. **Space**: with `<worktree>` as an absolute path:
-
-   ```sh
-   herdr-app do space.new --name "<title>" --folder <worktree> --tab errand \
-     --argv '["claude","--model","<model>","--effort","high","--permission-mode","auto"]' \
-     --task "<task>" --focus false
-   ```
+3. **Errand**: start an agent with role `errand`, id `<slug>`, the label `--label foreman.errand=<slug>`, and:
 
    - `<title>`: a few words naming the task, such as `#941 triage`.
    - `<model>`: the one the user names, otherwise `opus`.
-   - `<task>`: the user's request, complete on its own: a slash command such as `/mattpocock-skills:triage #941`, or a sentence carrying every issue, PR and link the request mentions. Then, so the errand reaches the user through the attention list ([`ATTENTION.md`](ATTENTION.md)), append: `When you need the user, write your question here, run hc send <foreman> "human attention needed <slug>: <what you need, in a few words>" and end your turn.`, with this session's `$HC_TERMINAL_ID` as `<foreman>`.
+   - `<task>`: the user's request, complete on its own: a slash command such as `/mattpocock-skills:triage #941`, or a sentence carrying every issue, PR and link the request mentions. Then, so the errand reaches the user through the attention list ([`ATTENTION.md`](ATTENTION.md)), append: `When you need the user, write your question here, then send human attention needed <slug>: <what you need, in a few words> with hc send to the foreman.address label of your own terminal (hc get with your HC_TERMINAL_ID), and end your turn.`
 
-   It prints the new terminal's ID, or `{ "error": ... }`.
-
-4. **Label**: `hc label <terminal> foreman.role=errand foreman.repo=$repo_id foreman.errand=<slug> foreman.address=$HC_TERMINAL_ID`.
-
-Done when `hc get <terminal>` shows it `live` with those labels. Report its space name, model and terminal ID.
+Done when `hc get <terminal>` shows it `live` with those labels. Report its title, model and terminal address.
 
 ## Clean up errands
 
-Step 1 of every pass runs this, and so does a request from the user to clean up an errand. In the second case, first close its space: `hc get <terminal>` gives its `herdr.space`, then `herdr-app do space.close --id <space-id> --confirmed true`.
+Step 1 of every pass runs this, and so does a request from the user to clean up an errand. In the second case, first end it as [`SKILL.md`](SKILL.md#agents) describes.
 
 An errand is **finished** when a worktree `~/.herdr/worktrees/<repo>/errand-<slug>` exists and no live terminal carries its label: `hc ls --json --label foreman.errand=<slug>` lists none.
 
