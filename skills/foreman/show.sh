@@ -21,9 +21,9 @@ pane_of() {
 if [ -n "$(pane_of "$agent")" ]; then exit 0; fi
 
 focused=$(herdr-app status | jq -r '.focused_pane // empty')
-home=$(pane_of "$foreman")
-if [ -n "$home" ]; then
-  herdr-app do pane.focus --pane "$home" >/dev/null
+foreman_pane=$(pane_of "$foreman")
+if [ -n "$foreman_pane" ]; then
+  herdr-app do pane.focus --pane "$foreman_pane" >/dev/null
 fi
 
 result=$(herdr-app do terminal.keep --terminal "$agent" --place tab || true)
