@@ -41,20 +41,22 @@ Implementers and errands are **agents**: Claude sessions this foreman starts in 
 ```sh
 hc run --bg --json --no-notify --outlive-parent --cwd <worktree> --name <name> \
   --label foreman.role=<role> --label foreman.repo=$repo_id \
-  --label foreman.address=$HC_TERMINAL_ID --label "foreman.title=<title>" <labels> \
-  claude --model <model> --effort high --permission-mode auto "<task>"
+  --label foreman.address=$HC_TERMINAL_ID --label 'foreman.title=<title>' <labels> \
+  claude --model <model> --effort high --permission-mode auto '<task>'
 ```
+
+Text from GitHub or from an agent's screen, such as `<title>`, `<task>` and an attention need, goes into a command in single quotes, with each `'` inside written as `'\''`, so the shell passes it as written.
 
 - `--outlive-parent` keeps it running when this session ends or its tab closes. A later foreman adopts it (step 1).
 - `<name>`: what herdr's agent list shows. `<id>-<repo>`, lowercased, every character outside `a-z 0-9 - _` turned into `-`, cut to 32 characters. When another live terminal has the name, start it without `--name`.
 - `<title>`: what the user knows it by, for its tab and the attention list.
-- `<task>`: its first message. Quote it so this shell expands nothing in it.
+- `<task>`: its first message.
 - It prints the new terminal's `address`: `<terminal>` from here on.
 
 **Show** it, when it needs the user, in a tab of this session's space named after its `foreman.title`, keeping the user's keyboard where it was:
 
 ```sh
-"${CLAUDE_SKILL_DIR}/show.sh" "$HC_TERMINAL_ID" <terminal> "<title>"
+"${CLAUDE_SKILL_DIR}/show.sh" "$HC_TERMINAL_ID" <terminal> '<title>'
 ```
 
 **Park** it, when the user is done with it, to take the tab away while it runs on: `herdr-app do terminal.park --terminal <terminal>`.
