@@ -22,6 +22,19 @@ Each repository you use them in needs Matt Pocock's skills set up: run `/mattpoc
 /plugin install marcusleg-skills --marketplace marcusleg/skills
 ```
 
+## Updating
+
+Claude Code can't refresh this marketplace yet: this repository uses git's SHA-256 object format, and `claude plugin marketplace update marcusleg` fails with "GitHub didn't say whether this is still the same repository" ([anthropics/claude-code#117873](https://github.com/anthropics/claude-code/issues/117873), tracked in [#6](https://github.com/marcusleg/skills/issues/6)). Until that is fixed, bring Claude Code's copy of the marketplace up to date by hand, then update as usual:
+
+```sh
+m=~/.claude/plugins/marketplaces/marcusleg
+git -C "$m" fetch --depth=1 origin main
+git -C "$m" reset --hard origin/main
+claude plugin update marcusleg-skills@marcusleg --scope <scope>
+```
+
+Run the last command in each project that installs the plugin, with the scope it was installed at, then restart Claude Code there.
+
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the `marcusleg` marketplace, which lists the single plugin at the repo root.
