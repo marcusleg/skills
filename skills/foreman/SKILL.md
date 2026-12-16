@@ -171,6 +171,37 @@ Follow [`ATTENTION.md`](ATTENTION.md).
 
 ## 6. Report
 
-When nothing was dispatched or adopted, no errand was removed, the attention list did not change, and nothing failed or was left for the user, report one line: `0 dispatched, <closed> closed, <running> running, <waiting> waiting for a slot, <skipped> skipped`.
+Report every pass in this shape, shown here for one example pass:
 
-Otherwise list a watcher that failed to start, each closed issue, each dispatched issue with its title, model and terminal address, each adopted agent, each failed issue with the step that failed and its error, each removed errand, the issues and errands left for the user, the candidates waiting for a slot, and the skipped issues with their reasons. End with the attention list when it changed.
+```
+✅ 1 closed · 🚀 1 dispatched · ⚙️ 4 running · ⏳ 2 waiting · 🙋 0 need you
+
+✅ Closed
+- #139 → PR #243 merged
+
+🚀 Dispatched
+- #198 Bug: no record icon in Search All · opus · high
+
+⚙️ Running
+- #196 t17k · #199 t17n · #200 t17t · #198 t17v
+
+⏳ Waiting for a slot
+- #201 · #203
+```
+
+The **summary line** comes first. `running` counts this repository's live implementers after dispatch, `waiting` the candidates left for a later pass, and `need you` the agents on the attention list.
+
+**Sections** follow in this order, each only when it has an item, one item per line with its facts separated by ` · `:
+
+- ✅ Closed: `#<n> → PR #<pr> merged`.
+- 🚀 Dispatched: `#<n> <title> · <model> · <effort>`, with the `--effort` it started with.
+- ⚙️ Running: every live implementer of this repository on one line, `#<n> <terminal>` each.
+- ⏳ Waiting for a slot: `#<n>` each, on one line.
+- 🙋 Needs you: the attention table ([`ATTENTION.md`](ATTENTION.md)), when the list changed.
+- ❌ Failed: `<what> · <step> · <error>`, for an issue, an errand, the watcher or the setup.
+- ⚠️ Left for you: `<what> · <why>`: a PR closed without merging, an issue closed without a merged PR, an errand worktree that would lose work.
+- 🧭 Adopted: `<title> · <terminal>`.
+- 🧹 Errands removed: `<title>`.
+- ⏭️ Skipped: `#<n> · <reason>`.
+
+Report only what the template asks for: a routine step such as cleanup, or why the batch took the issues it did, goes unmentioned. When no section but Running and Waiting has an item, the summary line is the whole report.
