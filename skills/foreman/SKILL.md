@@ -174,7 +174,7 @@ Follow [`ATTENTION.md`](ATTENTION.md).
 Report every pass in this shape, shown here for one example pass:
 
 ```
-✅ 1 closed · 🚀 1 dispatched · ⚙️ 4 running · ⏳ 2 waiting · 🙋 0 need you
+🕒 14:32 · ✅ 1 closed · 🚀 1 dispatched · ⚙️ 4 running · ⏳ 2 waiting · 🙋 0 need you
 
 ✅ Closed
 - #139 → PR #243 merged
@@ -189,7 +189,7 @@ Report every pass in this shape, shown here for one example pass:
 - #201 · #203
 ```
 
-The **summary line** comes first. `running` counts this repository's live implementers after dispatch, `waiting` the candidates left for a later pass, and `need you` the agents on the attention list.
+The **summary line** comes first. It starts with the local time the report is posted, from `date +%H:%M`. `running` counts this repository's live implementers after dispatch, `waiting` the candidates left for a later pass, and `need you` the agents on the attention list.
 
 **Sections** follow in this order, each only when it has an item, one item per line with its facts separated by ` · `:
 
