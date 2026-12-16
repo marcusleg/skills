@@ -1,12 +1,12 @@
 ---
 name: review-loop-and-merge
-description: Put the current branch's open PR through up to 3 review rounds by a reviewer in its own herdr tab, resolve its nits, then merge it once CI is green.
+description: Put the current branch's open PR through up to 3 review rounds by a reviewer agent in herdr, resolve its nits, then merge it once CI is green.
 disable-model-invocation: true
 ---
 
 # Review loop and merge
 
-You are the **author** of the current branch's open PR. A **reviewer** in a herdr tab beside yours judges it, following [`REVIEWER.md`](REVIEWER.md); you change the code. One reviewer serves every round, so it checks its earlier findings.
+You are the **author** of the current branch's open PR. A **reviewer** that you start in herdr judges it, following [`REVIEWER.md`](REVIEWER.md); you change the code. One reviewer serves every round, so it checks its earlier findings.
 
 Invoking this skill is the user's permission to merge: once the reviewer approves and CI is green, merge without asking again.
 
