@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## Git workflow
+
+Land changes through a pull request from a branch. Push to `main` only when the user explicitly permits it for that change.
+
 ## Agent skills
 
 ### Issue tracker
