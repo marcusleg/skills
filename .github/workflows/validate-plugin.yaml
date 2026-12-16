@@ -19,6 +19,6 @@ jobs:
       - name: Install Claude Code
         run: npm install --global @anthropic-ai/claude-code
       # Checks the marketplace and plugin manifests and the skills' frontmatter.
-      # Needs no sign-in. Warnings pass: the plugin has no version or icon.
+      # Needs no sign-in. Warnings pass: the plugin has no icon.
       - name: Validate Plugin
         run: claude plugin validate .

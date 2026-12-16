@@ -1,5 +1,6 @@
 {
   "name": "marcusleg-skills",
+  "version": "0.1.0",
   "description": "marcusleg's reusable agent skills, built on top of Matt Pocock's skills.",
   "author": {
     "name": "Marcus Legendre",
