@@ -26,8 +26,10 @@ The list lives on the waiting agents as labels, so it survives between turns. Ea
 - `foreman.need`: `<emoji> <what it needs>`.
 
 ```sh
-hc label <terminal> foreman.listed=<turn> foreman.rank=<position> "foreman.need=<emoji> <what it needs>"
+hc label <terminal> foreman.listed=<turn> foreman.rank=<position> 'foreman.need=<emoji> <what it needs>'
 ```
+
+Quote the need as [`SKILL.md`](SKILL.md#agents) says for text from an agent's screen.
 
 - `<emoji>`: the kind of need, one of:
   - ❓ a question or decision
