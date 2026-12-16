@@ -87,7 +87,13 @@ It ends with this session. A watcher that fails to start does not stop the pass:
 
 ## 1. Clean up merged issues
 
-First **adopt** this repository's agents whose foreman is gone. For each `<role>` of `implementer` and `errand`, `hc ls --all --json --label foreman.repo=$repo_id --label foreman.role=<role>` lists them. Adopt each one that is live, or finished while its `cwd` still exists (it crashed), and whose `foreman.address` label is not a live terminal: relabel it `foreman.address=$HC_TERMINAL_ID`. A live agent reads the label each time it reports; a finished one joins this foreman's attention list.
+First **adopt** this repository's agents whose foreman is gone. For each `<role>` of `implementer` and `errand`, `hc ls --all --json --label foreman.repo=$repo_id --label foreman.role=<role>` lists them. Adopt each one that is live, or finished while its `cwd` still exists (it crashed), and whose `foreman.address` label is not a live terminal: relabel it and clear the old foreman's listing (an empty value removes a label), so it is ranked anew in this foreman's list:
+
+```sh
+hc label <terminal> foreman.address=$HC_TERMINAL_ID foreman.listed= foreman.rank= foreman.need=
+```
+
+A live agent reads the label each time it reports; a finished one joins this foreman's attention list.
 
 The foreman owns cleanup: a merged implementer waits for this step to end it, so its slot frees up for step 2. A dispatched issue `<n>` needs cleanup when its PR from branch `issue-<n>` is merged (`gh pr list --state merged --head issue-<n>`) and it still has either:
 
@@ -107,7 +113,7 @@ An issue with a live implementer or worktree whose PR was closed without merging
 
 Then clean up finished errands as [`ERRAND.md`](ERRAND.md) describes.
 
-Done when every merged issue has its implementer, worktree and branches gone, or its error recorded.
+Done when every orphaned agent of this repository is adopted, every merged issue has its implementer, worktree and branches gone, and every finished errand is cleaned up, or each has its error recorded.
 
 ## 2. Count free slots
 

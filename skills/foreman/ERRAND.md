@@ -22,7 +22,7 @@ Done when `hc get <terminal>` shows it `live` with those labels. Report its titl
 
 Step 1 of every pass runs this, and so does a request from the user to clean up an errand. In the second case, first end it as [`SKILL.md`](SKILL.md#agents) describes.
 
-An errand is **finished** when a worktree `~/.herdr/worktrees/<repo>/errand-<slug>` exists and no live terminal carries its label: `hc ls --json --label foreman.errand=<slug>` lists none.
+An errand is **finished** when a worktree `~/.herdr/worktrees/<repo>/errand-<slug>` exists and no live terminal carries its label: `hc ls --json --label foreman.repo=$repo_id --label foreman.errand=<slug>` lists none.
 
 Remove a finished errand's worktree only when nothing in it would be lost:
 
