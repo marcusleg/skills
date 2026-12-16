@@ -1,7 +1,7 @@
 {
   "name": "marcusleg-skills",
   "version": "0.1.0",
-  "description": "marcusleg's reusable agent skills, built on top of Matt Pocock's skills.",
+  "description": "Opinionated agent skills built on Matt Pocock's skills: an agent-reviewed path from pull request to merge, and a foreman that hands ready issues to agents.",
   "author": {
     "name": "Marcus Legendre",
     "url": "https://github.com/marcusleg"

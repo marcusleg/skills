@@ -1,18 +1,20 @@
 # marcusleg skills
 
-A personal collection of [Claude Code](https://claude.com/claude-code) skills, packaged as a plugin.
+Opinionated [Claude Code](https://claude.com/claude-code) skills for anyone who works with [Matt Pocock's skills](https://github.com/mattpocock/skills). His skills take an issue from idea to a ticket that is ready for an agent; these pick up from there: a foreman hands ready issues to agents that work in parallel, and each pull request goes through review by another agent before it merges.
 
-These skills started out scattered across individual repositories. This repo collects them in one place, reworked to be generic enough to reuse across projects.
+They follow one way of working: issues and pull requests on GitHub, Matt Pocock's triage labels deciding what an agent may pick up, and agents running in herdr. Any repository set up that way can use them.
 
 ## Dependencies
 
-This collection builds on [Matt Pocock's skills](https://github.com/mattpocock/skills) (`mattpocock-skills` from the `mattpocock` marketplace). The plugin declares it as a dependency, so installing this plugin installs it too.
+The plugin declares Matt Pocock's skills (`mattpocock-skills` from the `mattpocock` marketplace) as a dependency, so installing it installs them too.
 
 ## Requirements
 
 The skills assume you work in herdr, with its `hc` and `herdr-app` CLIs on the `PATH`. They use `hc` to run and talk to other agents and `herdr-app` to show those agents in your window, and are not written to work without them.
 
 They also use the GitHub CLI, `gh`, signed in to the account that owns the pull requests, and `jq`.
+
+Each repository you use them in needs Matt Pocock's skills set up: run `/mattpocock-skills:setup-matt-pocock-skills` once, with GitHub as the issue tracker. It writes the `docs/agents/` files that tell the skills where issues live and which labels mean what.
 
 ## Installation
 
