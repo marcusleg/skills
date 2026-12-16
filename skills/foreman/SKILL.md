@@ -180,7 +180,7 @@ Report every pass in this shape, shown here for one example pass:
 - #139 → PR #243 merged
 
 🚀 Dispatched
-- #198 Bug: no record icon in Search All · opus · high
+- #198 Add a dark mode toggle to the settings page · opus · high
 
 ⚙️ Running
 - #196 t17k · #199 t17n · #200 t17t · #198 t17v
