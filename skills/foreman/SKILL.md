@@ -1,6 +1,6 @@
 ---
 name: foreman
-description: Dispatch each unblocked ready-for-agent issue to an implementer in its own herdr space and worktree, at most 4 at a time, clean up after merges, run errands, and keep a list of the agents that need you. Run it as `/loop 20m /marcusleg-skills:foreman`.
+description: Dispatch each unblocked ready-for-agent issue to an implementer in its own worktree, at most 4 at a time, clean up after merges, run errands, and give the agents that need you a tab. Run it as `/loop 20m /marcusleg-skills:foreman`.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ Run from the repository's main checkout. One run is one pass. Passes are event-d
 
 A request from the user to hand any other task to an agent is an **errand**: follow [`ERRAND.md`](ERRAND.md) instead of running a pass. When the user asks what needs them, or is done with an agent, follow [`ATTENTION.md`](ATTENTION.md).
 
-Each dispatched issue gets a git worktree, a herdr space with an implementer that follows [`WORKER.md`](WORKER.md), and an assignee so later passes skip it. herdr-app and herdr-core (`hc`) are running whenever this skill is invoked. The repository tracks its issues on GitHub and has Matt Pocock's skills set up (`docs/agents/`).
+Each dispatched issue gets a git worktree, an implementer that follows [`WORKER.md`](WORKER.md), and an assignee so later passes skip it. herdr-app and herdr-core (`hc`) are running whenever this skill is invoked. The repository tracks its issues on GitHub and has Matt Pocock's skills set up (`docs/agents/`).
 
 These messages arrive in this session with `hc send`. Act on each right away:
 
@@ -31,6 +31,35 @@ git fetch --prune origin
 ```
 
 Pruning drops references to branches GitHub has deleted, such as a merged PR's branch, so step 3 does not mistake them for work in progress. Worktrees start from `origin/$default`, so the main checkout's own branches stay as they are.
+
+## Agents
+
+Implementers and errands are **agents**: Claude sessions this foreman starts in a worktree. An agent runs without a pane, listed under this session in herdr's agent list, and gets a tab only while it needs the user.
+
+**Start** one with `<worktree>` as an absolute path:
+
+```sh
+hc run --bg --json --no-notify --outlive-parent --cwd <worktree> --name <name> \
+  --label foreman.role=<role> --label foreman.repo=$repo_id \
+  --label foreman.address=$HC_TERMINAL_ID --label "foreman.title=<title>" <labels> \
+  claude --model <model> --effort high --permission-mode auto "<task>"
+```
+
+- `--outlive-parent` keeps it running when this session ends or its tab closes. A later foreman adopts it (step 1).
+- `<name>`: what herdr's agent list shows. `<id>-<repo>`, lowercased, every character outside `a-z 0-9 - _` turned into `-`, cut to 32 characters. When another live terminal has the name, start it without `--name`.
+- `<title>`: what the user knows it by, for its tab and the attention list.
+- `<task>`: its first message. Quote it so this shell expands nothing in it.
+- It prints the new terminal's `address`: `<terminal>` from here on.
+
+**Show** it, when it needs the user, in a tab of this session's space named after its `foreman.title`, keeping the user's keyboard where it was:
+
+```sh
+"${CLAUDE_SKILL_DIR}/show.sh" "$HC_TERMINAL_ID" <terminal> "<title>"
+```
+
+**Park** it, when the user is done with it, to take the tab away while it runs on: `herdr-app do terminal.park --terminal <terminal>`.
+
+**End** it with `hc kill <terminal>`, then `hc rm <terminal>`, which closes its tab. Its own sub-agents, such as an implementer's reviewer, end with it.
 
 ## 0. Keep a watcher running
 
@@ -54,15 +83,17 @@ It ends with this session. A watcher that fails to start does not stop the pass:
 
 ## 1. Clean up merged issues
 
-The foreman owns cleanup: a merged implementer waits for this step to close its space, so its slot frees up for step 2. A dispatched issue `<n>` needs cleanup when its PR from branch `issue-<n>` is merged (`gh pr list --state merged --head issue-<n>`) and it still has either:
+First **adopt** this repository's agents whose foreman is gone: those that `hc ls --json --label foreman.repo=$repo_id` lists with role `implementer` or `errand` and a `foreman.address` that `hc get` does not show `live`. Relabel each one `foreman.address=$HC_TERMINAL_ID`; the agents read the label each time they report.
 
-- a live implementer of this repository: `hc ls --json --label foreman.role=implementer --label foreman.repo=$repo_id` lists them, and `hc get <terminal>` gives its `foreman.issue` and `herdr.space` labels, or
+The foreman owns cleanup: a merged implementer waits for this step to end it, so its slot frees up for step 2. A dispatched issue `<n>` needs cleanup when its PR from branch `issue-<n>` is merged (`gh pr list --state merged --head issue-<n>`) and it still has either:
+
+- a live implementer of this repository: `hc ls --json --label foreman.role=implementer --label foreman.repo=$repo_id` lists them with their `foreman.issue` labels, or
 - a worktree at `~/.herdr/worktrees/<repo>/issue-<n>`.
 
-Clean up each one in this order, whatever state its implementer is in. Closing the space first stops the implementer before the git steps touch its worktree. A step whose target is already gone counts as done; retry a failed step once, then record its error and move on to the next issue.
+Clean up each one in this order, whatever state its implementer is in. Ending the implementer first stops it before the git steps touch its worktree. A step whose target is already gone counts as done; retry a failed step once, then record its error and move on to the next issue.
 
 ```sh
-herdr-app do space.close --id <space-id> --confirmed true   # with a live implementer
+hc kill <terminal> && hc rm <terminal>   # with a live implementer
 git worktree remove --force ~/.herdr/worktrees/<repo>/issue-<n>
 git branch -D issue-<n>
 git push origin --delete issue-<n>
@@ -72,7 +103,7 @@ An issue with a live implementer or worktree whose PR was closed without merging
 
 Then clean up finished errands as [`ERRAND.md`](ERRAND.md) describes.
 
-Done when every merged issue has its space, worktree and branches gone, or its error recorded.
+Done when every merged issue has its implementer, worktree and branches gone, or its error recorded.
 
 ## 2. Count free slots
 
@@ -109,19 +140,8 @@ Each candidate's **model** comes from its labels: `fable` with `model:fable`, `s
 With an empty batch, go to step 5. Otherwise, for each issue, in order, run these steps. Retry a failed step once; if it fails again, record the error, leave whatever it created in place, skip the issue's remaining steps and move on to the next issue.
 
 1. **Worktree**: `git worktree add ~/.herdr/worktrees/<repo>/issue-<n> -b issue-<n> "origin/$default"`
-2. **Space**: with `<worktree>` as an absolute path:
-
-   ```sh
-   herdr-app do space.new --name "#<n> <title>" --folder <worktree> --tab implement \
-     --argv '["claude","--model","<model>","--effort","high","--permission-mode","auto"]' \
-     --task "Work on GitHub issue #<n>. Follow ${CLAUDE_SKILL_DIR}/WORKER.md." \
-     --focus false
-   ```
-
-   It prints the new terminal's ID, or `{ "error": ... }`.
-
-3. **Label**: `hc label <terminal> foreman.role=implementer foreman.repo=$repo_id foreman.issue=<n> foreman.address=$HC_TERMINAL_ID`, then `hc get <terminal>` shows it `live` with those labels. The implementer sends its `merged #<n>` report to `foreman.address`.
-4. **Claim**: `gh issue edit <n> --add-assignee @me`.
+2. **Implementer**: start an agent (see [Agents](#agents)) with role `implementer`, id `issue-<n>`, title `#<n> <issue title>`, the labels `--label foreman.issue=<n>`, the candidate's model, and the task `Work on GitHub issue #<n>. Follow ${CLAUDE_SKILL_DIR}/WORKER.md.`. Then `hc get <terminal>` shows it `live` with those labels. The implementer sends its `merged #<n>` report to `foreman.address`.
+3. **Claim**: `gh issue edit <n> --add-assignee @me`.
 
 Done when every issue in the batch is claimed with a live, labeled implementer, or has its error recorded.
 
@@ -131,6 +151,6 @@ Follow [`ATTENTION.md`](ATTENTION.md).
 
 ## 6. Report
 
-When nothing was dispatched, no errand was removed, the attention list did not change, and nothing failed or was left for the user, report one line: `0 dispatched, <closed> closed, <running> running, <waiting> waiting for a slot, <skipped> skipped`.
+When nothing was dispatched or adopted, no errand was removed, the attention list did not change, and nothing failed or was left for the user, report one line: `0 dispatched, <closed> closed, <running> running, <waiting> waiting for a slot, <skipped> skipped`.
 
-Otherwise list a watcher that failed to start, each closed issue, each dispatched issue with its space name, model and terminal ID, each failed issue with the step that failed and its error, each removed errand, the issues and errands left for the user, the candidates waiting for a slot, and the skipped issues with their reasons. End with the attention list when it changed.
+Otherwise list a watcher that failed to start, each closed issue, each dispatched issue with its title, model and terminal address, each adopted agent, each failed issue with the step that failed and its error, each removed errand, the issues and errands left for the user, the candidates waiting for a slot, and the skipped issues with their reasons. End with the attention list when it changed.

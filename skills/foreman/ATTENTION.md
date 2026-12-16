@@ -1,6 +1,6 @@
 # Attention list
 
-The foreman manages the agents it dispatched, implementers and errands, and is how they reach the user. An agent that needs the user writes its question in its own session; the foreman points the user there with the **attention list**: the waiting agents in the order the user should take them, each with what it needs. The conversation itself happens in the agent's session: the foreman leaves the answers to the user.
+The foreman manages the agents it dispatched, implementers and errands, and is how they reach the user. An agent that needs the user writes its question in its own session; the foreman gives that session a tab and points the user there with the **attention list**: the waiting agents in the order the user should take them, each with what it needs. The conversation itself happens in the agent's session: the foreman leaves the answers to the user.
 
 ## Waiting agents
 
@@ -41,7 +41,7 @@ The user works down the list from the top, one agent after another, so the order
 - **Urgency**: an agent stalled until the user answers, a blocked prompt, work other issues wait on, and how long it has waited pull an agent up. A report that is only there to read can usually wait.
 - **Context switching**: agents about the same area, issue or kind of decision sit next to each other, so the user stays in one topic.
 
-Update the list when an agent joins it: a waiting agent whose `foreman.listed` label is not its current `turn`. A `human attention needed` request or the watcher's `waiting` message is the usual sign. Rank the newcomer among the agents already listed and relabel those whose position changed. Then show the list.
+Update the list when an agent joins it: a waiting agent whose `foreman.listed` label is not its current `turn`. A `human attention needed` request or the watcher's `waiting` message is the usual sign. Rank the newcomer among the agents already listed and relabel those whose position changed. Show the newcomer ([`SKILL.md`](SKILL.md#agents)) unless it has finished, then show the list. A finished agent has no session to show: its tab, if it had one, closed with it.
 
 ## Show the list
 
@@ -53,8 +53,8 @@ Show the list in this session when it changes and when the user asks what needs 
 | **<name>** | <emoji> <what it needs> |
 ```
 
-`<name>` is how the user finds its space: `#<n> <short title>` for an implementer, the space's title (the part of `where` before ` / `) for an errand. With no agent waiting, say so in one line.
+`<name>` is its `foreman.title` label, which its tab carries. With no agent waiting, say so in one line.
 
 ## Dismiss an agent
 
-When the user is done with an agent ("done with #941"), label it `foreman.dismissed=<turn>`. It rejoins the list when it waits again on a later turn. A request to clean up an errand follows [`ERRAND.md`](ERRAND.md) instead.
+When the user is done with an agent ("done with #941"), label it `foreman.dismissed=<turn>` and park it ([`SKILL.md`](SKILL.md#agents)). It rejoins the list when it waits again on a later turn. A request to clean up an errand follows [`ERRAND.md`](ERRAND.md) instead.
