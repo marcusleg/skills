@@ -149,7 +149,9 @@ git worktree list; git branch --all --list '*issue-*'
 
 A **candidate** is a listed issue with no open PR (head branch `issue-<n>` or closing `#<n>`), no `issue-<n>` branch (local or remote) and no worktree at `<worktrees>/issue-<n>`.
 
-The **batch** is the lowest-numbered candidates, as many as there are free slots. The rest wait for a later pass.
+A listed issue that is not a candidate is **skipped**: something left over (an unassigned issue's PR, branch or worktree) keeps it out, and that is its reason.
+
+The **batch** is the lowest-numbered candidates, as many as there are free slots. The rest are **queued** for a later pass.
 
 Each candidate's **model** comes from its labels: `fable` with `model:fable`, `sonnet` with `model:sonnet`, otherwise `opus`. A repository may say in `docs/agents/triage-labels.md` when to pick which.
 
@@ -174,7 +176,7 @@ Follow [`ATTENTION.md`](ATTENTION.md).
 Report every pass in this shape, shown here for one example pass:
 
 ```
-🕒 14:32 · ✅ 1 closed · 🚀 1 dispatched · ⚙️ 4 running · ⏳ 2 waiting · 🙋 0 need you
+🕒 14:32 · ✅ 1 closed · 🚀 1 dispatched · ⚙️ 4 running · ⏳ 2 queued · 🙋 0 need you
 
 ✅ Closed
 - #139 → PR #243 merged
@@ -185,23 +187,30 @@ Report every pass in this shape, shown here for one example pass:
 ⚙️ Running
 - #196 t17k · #199 t17n · #200 t17t · #198 t17v
 
-⏳ Waiting for a slot
+⏳ Queued for a slot
 - #201 · #203
 ```
 
-The **summary line** comes first. It starts with the local time the report is posted, from `date +%H:%M`. `running` counts this repository's live implementers after dispatch, `waiting` the candidates left for a later pass, and `need you` the agents on the attention list.
+The **summary line** comes first and always carries these six fields in this order, zeros included:
 
-**Sections** follow in this order, each only when it has an item, one item per line with its facts separated by ` · `:
+- 🕒 the local time the report is posted, from `date +%H:%M`.
+- ✅ `closed`: the issues step 1 cleaned up this pass.
+- 🚀 `dispatched`: the issues step 4 claimed with a live implementer.
+- ⚙️ `running`: this repository's live implementers after dispatch, `hc ls --json --label foreman.role=implementer --label foreman.repo=$repo_id`. Slots count implementers across all repositories (step 2), so issues can queue while few run here.
+- ⏳ `queued`: the candidates left for a later pass.
+- 🙋 `need you`: the agents on the attention list.
 
-- ✅ Closed: `#<n> → PR #<pr> merged`.
-- 🚀 Dispatched: `#<n> <title> · <model> · <effort>`, with the `--effort` it started with.
-- ⚙️ Running: every live implementer of this repository on one line, `#<n> <terminal>` each.
-- ⏳ Waiting for a slot: `#<n>` each, on one line.
-- 🙋 Needs you: the attention table ([`ATTENTION.md`](ATTENTION.md)), when the list changed.
+**Sections** follow in this order, each only when it has an item, one item per line with its facts separated by ` · `. Running and Queued for a slot put all their items on one line.
+
+- ✅ Closed: `#<n> → PR #<pr> merged`, for each issue the `closed` count covers.
+- 🚀 Dispatched: `#<n> <issue title> · <model> · <effort>`, with the `--effort` it started with.
+- ⚙️ Running: `#<n> <terminal>` for each implementer the `running` count covers, its `foreman.issue` label from `hc get`.
+- ⏳ Queued for a slot: `#<n>` for each queued candidate.
+- 🙋 Needs you: the attention table ([`ATTENTION.md`](ATTENTION.md)), when the list changed and is not empty. A list that changed to empty shows as `🙋 0 need you`.
 - ❌ Failed: `<what> · <step> · <error>`, for an issue, an errand, the watcher or the setup.
-- ⚠️ Left for you: `<what> · <why>`: a PR closed without merging, an issue closed without a merged PR, an errand worktree that would lose work.
+- ⚠️ Left for you: `<what> · <why>`, for what step 1 and [`ERRAND.md`](ERRAND.md) leave for the user.
 - 🧭 Adopted: `<title> · <terminal>`.
-- 🧹 Errands removed: `<title>`.
-- ⏭️ Skipped: `#<n> · <reason>`.
+- 🧹 Errands removed: `<title>`, or `<slug>` when its terminal is gone.
+- ⏭️ Skipped: `#<n> · <reason>`, for each skipped issue (step 3).
 
-Report only what the template asks for: a routine step such as cleanup, or why the batch took the issues it did, goes unmentioned. When no section but Running and Waiting has an item, the summary line is the whole report.
+Report only what the template asks for. When no section but Running and Queued for a slot has an item, the summary line is the whole report.
