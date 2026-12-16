@@ -28,18 +28,9 @@ Once per pass, with `<repo>` as the main checkout's directory name, run the **se
 default=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
 repo_id=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 git fetch --prune origin
-before=$(git rev-parse HEAD)
-if [ "$(git branch --show-current)" = "$default" ]; then
-  git merge --ff-only "origin/$default"
-else
-  git fetch origin "$default:$default"
-fi
-git diff --name-only "$before" HEAD
 ```
 
-Pruning drops references to branches GitHub has deleted, such as a merged PR's branch, so step 3 does not mistake them for work in progress.
-
-The fast-forward keeps the main checkout's `$default` level with GitHub's. With another branch checked out, it moves `$default` without touching the working tree. When git refuses (local commits on `$default`, or uncommitted changes the update would overwrite), the checkout stays as it is: record the error for the report and go on. When the last command lists files that a setup step in the repository's `AGENTS.md` covers (a dependency lockfile, a schema that generates code), record for the report which steps the main checkout needs before it runs the app.
+Pruning drops references to branches GitHub has deleted, such as a merged PR's branch, so step 3 does not mistake them for work in progress. Worktrees start from `origin/$default`, so the main checkout's own branches stay as they are.
 
 ## 0. Keep a watcher running
 
@@ -140,6 +131,6 @@ Follow [`ATTENTION.md`](ATTENTION.md).
 
 ## 6. Report
 
-When nothing was dispatched, no errand was removed, the setup recorded nothing, the attention list did not change, and nothing failed or was left for the user, report one line: `0 dispatched, <closed> closed, <running> running, <waiting> waiting for a slot, <skipped> skipped`.
+When nothing was dispatched, no errand was removed, the attention list did not change, and nothing failed or was left for the user, report one line: `0 dispatched, <closed> closed, <running> running, <waiting> waiting for a slot, <skipped> skipped`.
 
-Otherwise list what the setup recorded, a watcher that failed to start, each closed issue, each dispatched issue with its space name, model and terminal ID, each failed issue with the step that failed and its error, each removed errand, the issues and errands left for the user, the candidates waiting for a slot, and the skipped issues with their reasons. End with the attention list when it changed.
+Otherwise list a watcher that failed to start, each closed issue, each dispatched issue with its space name, model and terminal ID, each failed issue with the step that failed and its error, each removed errand, the issues and errands left for the user, the candidates waiting for a slot, and the skipped issues with their reasons. End with the attention list when it changed.
