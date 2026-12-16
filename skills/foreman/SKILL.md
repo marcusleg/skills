@@ -22,7 +22,7 @@ These messages arrive in this session with `hc send`. Act on each right away:
 
 The 20-minute loop catches reports that never arrived and restarts a watcher that died.
 
-Once per pass, with `<repo>` as the main checkout's directory name, run the **setup**:
+Once per pass, run the **setup**:
 
 ```sh
 default=$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)
@@ -32,9 +32,15 @@ git fetch --prune origin
 
 Pruning drops references to branches GitHub has deleted, such as a merged PR's branch, so step 3 does not mistake them for work in progress. Worktrees start from `origin/$default`, so the main checkout's own branches stay as they are.
 
+- `<repo>`: the main checkout's directory name.
+- `<worktrees>`: `~/.herdr/worktrees/<repo>`. An issue's worktree is `<worktrees>/issue-<n>`, an errand's `<worktrees>/errand-<slug>`.
+- `<ready-label>`: the label `docs/agents/triage-labels.md` maps to `ready-for-agent`; without that file, `ready-for-agent`.
+
+**Failures**: a step whose target is already gone counts as done. Retry a failed step once; if it fails again, record its error for the report, leave whatever it created in place, skip the rest of that issue's or errand's steps and go on with the next one.
+
 ## Agents
 
-Implementers and errands are **agents**: Claude sessions this foreman starts in a worktree. An agent runs without a pane, listed under this session in herdr's agent list, and gets a tab only while it needs the user.
+Implementers and errands are **agents**: Claude sessions this foreman starts in a worktree. An agent runs without a pane, listed in herdr's agent list under the foreman that started it, and gets a tab only while it needs the user.
 
 **Start** one with `<worktree>` as an absolute path:
 
@@ -45,13 +51,13 @@ hc run --bg --json --no-notify --outlive-parent --cwd <worktree> --name <name> \
   claude --model <model> --effort high --permission-mode auto '<task>'
 ```
 
-Text from GitHub or from an agent's screen, such as `<title>`, `<task>` and an attention need, goes into a command in single quotes, with each `'` inside written as `'\''`, so the shell passes it as written.
-
 - `--outlive-parent` keeps it running when this session ends or its tab closes. A later foreman adopts it (step 1).
-- `<name>`: what herdr's agent list shows. `<id>-<repo>`, lowercased, every character outside `a-z 0-9 - _` turned into `-`, cut to 32 characters. When another live terminal has the name, start it without `--name`.
+- `<name>`: what herdr's agent list shows. `<id>-<repo>`, with `<repo>` the directory name, lowercased, every character outside `a-z 0-9 - _` turned into `-`, cut to 32 characters. When another live terminal has the name, start it without `--name`.
 - `<title>`: what the user knows it by, for its tab and the attention list.
 - `<task>`: its first message.
 - It prints the new terminal's `address`: `<terminal>` from here on.
+
+**Quoting**: any text this foreman did not write itself, such as `<title>`, `<task>` and an attention need, goes into a command in single quotes, with each `'` inside written as `'\''`, so the shell passes it as written.
 
 **Show** it, when it needs the user, in a tab of this session's space named after its `foreman.title`, keeping the user's keyboard where it was:
 
@@ -74,7 +80,7 @@ script=$(git hash-object "${CLAUDE_SKILL_DIR}/watch.sh")
 hc ls --json --label foreman.role=watcher --label foreman.address=$HC_TERMINAL_ID
 ```
 
-A live watcher whose `foreman.script` label (`hc get`) is not `$script` runs an older `watch.sh`: `hc kill` it. When no live watcher is left, start one from the main checkout, with `<ready-label>` from step 3:
+A live watcher whose `foreman.script` label (`hc get`) is not `$script` runs an older `watch.sh`: `hc kill` it. When no live watcher is left, start one from the main checkout:
 
 ```sh
 hc run --bg --no-notify \
@@ -84,6 +90,8 @@ hc run --bg --no-notify \
 ```
 
 It ends with this session. A watcher that fails to start does not stop the pass: record the error for the report.
+
+Done when exactly one live watcher of this foreman carries `foreman.script=$script`, or its start error is recorded.
 
 ## 1. Clean up merged issues
 
@@ -98,13 +106,13 @@ A live agent reads the label each time it reports; a finished one joins this for
 The foreman owns cleanup: a merged implementer waits for this step to end it, so its slot frees up for step 2. A dispatched issue `<n>` needs cleanup when its PR from branch `issue-<n>` is merged (`gh pr list --state merged --head issue-<n>`) and it still has either:
 
 - a live implementer: `hc ls --json --label foreman.role=implementer --label foreman.repo=$repo_id --label foreman.issue=<n>` lists it, or
-- a worktree at `~/.herdr/worktrees/<repo>/issue-<n>`.
+- a worktree at `<worktrees>/issue-<n>`.
 
-Clean up each one in this order, whatever state its implementer is in. Ending the implementer first stops it before the git steps touch its worktree. A step whose target is already gone counts as done; retry a failed step once, then record its error and move on to the next issue.
+Clean up each one in this order, whatever state its implementer is in. Ending the implementer first stops it before the git steps touch its worktree. Failures follow the setup's rule.
 
 ```sh
 hc kill <terminal> && hc rm <terminal>   # with a live implementer
-git worktree remove --force ~/.herdr/worktrees/<repo>/issue-<n>
+git worktree remove --force <worktrees>/issue-<n>
 git branch -D issue-<n>
 git push origin --delete issue-<n>
 ```
@@ -113,7 +121,7 @@ An issue with a live implementer or worktree whose PR was closed without merging
 
 Then clean up finished errands as [`ERRAND.md`](ERRAND.md) describes.
 
-Done when every orphaned agent of this repository is adopted, every merged issue has its implementer, worktree and branches gone, and every finished errand is cleaned up, or each has its error recorded.
+Done when every agent of this repository whose foreman is gone is adopted, every merged issue has its implementer, worktree and branches gone, and every finished errand is removed or left for the user as [`ERRAND.md`](ERRAND.md) describes, or each has its error recorded.
 
 ## 2. Count free slots
 
@@ -125,9 +133,9 @@ hc ls --json --label foreman.role=implementer
 
 Free slots are 4 minus that count. An implementer waiting on the user still holds its slot.
 
-## 3. Find the candidates
+Done when the number of free slots is known.
 
-The ready label is the one `docs/agents/triage-labels.md` maps to `ready-for-agent`; without that file it is `ready-for-agent`.
+## 3. Find the candidates
 
 ```sh
 gh issue list --label <ready-label> --state open --limit 200 \
@@ -139,17 +147,19 @@ gh pr list --state open --json headRefName,closingIssuesReferences
 git worktree list; git branch --all --list '*issue-*'
 ```
 
-A **candidate** is a listed issue with no open PR (head branch `issue-<n>` or closing `#<n>`), no `issue-<n>` branch (local or remote) and no worktree at `~/.herdr/worktrees/<repo>/issue-<n>`.
+A **candidate** is a listed issue with no open PR (head branch `issue-<n>` or closing `#<n>`), no `issue-<n>` branch (local or remote) and no worktree at `<worktrees>/issue-<n>`.
 
 The **batch** is the lowest-numbered candidates, as many as there are free slots. The rest wait for a later pass.
 
 Each candidate's **model** comes from its labels: `fable` with `model:fable`, `sonnet` with `model:sonnet`, otherwise `opus`. A repository may say in `docs/agents/triage-labels.md` when to pick which.
 
+Done when the batch and each of its issues' model are known.
+
 ## 4. Dispatch the batch
 
-With an empty batch, go to step 5. Otherwise, for each issue, in order, run these steps. Retry a failed step once; if it fails again, record the error, leave whatever it created in place, skip the issue's remaining steps and move on to the next issue.
+With an empty batch, go to step 5. Otherwise, for each issue, in order, run these steps. Failures follow the setup's rule.
 
-1. **Worktree**: `git worktree add ~/.herdr/worktrees/<repo>/issue-<n> -b issue-<n> "origin/$default"`
+1. **Worktree**: `git worktree add <worktrees>/issue-<n> -b issue-<n> "origin/$default"`
 2. **Implementer**: start an agent (see [Agents](#agents)) with role `implementer`, id `issue-<n>`, title `#<n> <issue title>`, the labels `--label foreman.issue=<n>`, the candidate's model, and the task `Work on GitHub issue #<n>. Follow ${CLAUDE_SKILL_DIR}/WORKER.md.`. Then `hc get <terminal>` shows it `live` with those labels. The implementer sends its `merged #<n>` report to `foreman.address`.
 3. **Claim**: `gh issue edit <n> --add-assignee @me`.
 

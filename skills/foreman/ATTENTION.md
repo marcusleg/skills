@@ -29,7 +29,7 @@ The list lives on the waiting agents as labels, so it survives between turns. Ea
 hc label <terminal> foreman.listed=<turn> foreman.rank=<position> 'foreman.need=<emoji> <what it needs>'
 ```
 
-Quote the need as [`SKILL.md`](SKILL.md#agents) says for text from an agent's screen.
+Quote the need as [`SKILL.md`](SKILL.md#agents) says.
 
 - `<emoji>`: the kind of need, one of:
   - ❓ a question or decision
@@ -44,6 +44,8 @@ The user works down the list from the top, one agent after another, so the order
 - **Context switching**: agents about the same area, issue or kind of decision sit next to each other, so the user stays in one topic.
 
 Update the list when an agent joins it: a waiting agent whose `foreman.listed` label is not its current `turn`. A `human attention needed` request or the watcher's `waiting` message is the usual sign. Rank the newcomer among the agents already listed and relabel those whose position changed. Show the newcomer ([`SKILL.md`](SKILL.md#agents)) unless it has finished, then show the list. A finished agent has no session to show: its tab, if it had one, closed with it.
+
+Done when every waiting agent carries `foreman.listed` for its current turn, every live newcomer has a tab, and a changed list is shown.
 
 ## Show the list
 

@@ -6,9 +6,9 @@ Run from the main checkout, after the setup at the start of a pass in [`SKILL.md
 
 ## Start an errand
 
-Retry a failed step once; if it fails again, report its error and leave whatever it created in place.
+Failures follow the rule in the setup of [`SKILL.md`](SKILL.md).
 
-1. **Slug**: a short kebab-case name for the task, such as `triage-941`. The worktree is `~/.herdr/worktrees/<repo>/errand-<slug>`; when it exists, pick another slug.
+1. **Slug**: a short kebab-case name for the task, such as `triage-941`. The worktree is `<worktrees>/errand-<slug>`; when it exists, pick another slug.
 2. **Worktree**: `git worktree add --detach <worktree> "origin/$default"`. The errand creates a branch itself when it commits.
 3. **Errand**: start an agent with role `errand`, id `<slug>`, the label `--label foreman.errand=<slug>`, and:
 
@@ -22,7 +22,7 @@ Done when `hc get <terminal>` shows it `live` with those labels. Report its titl
 
 Step 1 of every pass runs this, and so does a request from the user to clean up an errand. In the second case, first end it as [`SKILL.md`](SKILL.md#agents) describes.
 
-An errand is **finished** when a worktree `~/.herdr/worktrees/<repo>/errand-<slug>` exists and no live terminal carries its label: `hc ls --json --label foreman.repo=$repo_id --label foreman.errand=<slug>` lists none.
+An errand is **finished** when a worktree `<worktrees>/errand-<slug>` exists and no live terminal carries its label: `hc ls --json --label foreman.repo=$repo_id --label foreman.errand=<slug>` lists none.
 
 Remove a finished errand's worktree only when nothing in it would be lost:
 
