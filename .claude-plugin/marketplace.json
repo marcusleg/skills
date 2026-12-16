@@ -4,13 +4,13 @@
     "name": "Marcus Legendre",
     "url": "https://github.com/marcusleg"
   },
-  "description": "marcusleg's reusable agent skills, as an installable Claude Code plugin.",
+  "description": "Opinionated agent skills that build on Matt Pocock's skills, as an installable Claude Code plugin.",
   "allowCrossMarketplaceDependenciesOn": ["mattpocock"],
   "plugins": [
     {
       "name": "marcusleg-skills",
       "source": "./",
-      "description": "marcusleg's reusable agent skills, built on top of Matt Pocock's skills."
+      "description": "Opinionated agent skills built on Matt Pocock's skills: an agent-reviewed path from pull request to merge, and a foreman that hands ready issues to agents."
     }
   ]
 }
