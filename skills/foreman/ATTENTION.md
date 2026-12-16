@@ -49,7 +49,7 @@ Done when every waiting agent carries `foreman.listed` for its current turn, eve
 
 ## Show the list
 
-Show the list in this session when it changes and when the user asks what needs them, as a table in its order:
+Show the list in this session when it changes and when the user asks what needs them, as a table in its order. During a pass, the report's Needs you section ([`SKILL.md`](SKILL.md), step 6) is that showing:
 
 ```
 | Agent | Needs |
