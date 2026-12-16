@@ -23,7 +23,7 @@ They also use the GitHub CLI, `gh`, signed in to the account that owns the pull 
 ## Layout
 
 - `.claude-plugin/marketplace.json`: the `marcusleg` marketplace, which lists the single plugin at the repo root.
-- `.claude-plugin/plugin.json`: the `marcusleg-skills` plugin and its dependency on `mattpocock-skills@mattpocock`.
+- `.claude-plugin/plugin.json`: the `marcusleg-skills` plugin, its version and its dependency on `mattpocock-skills@mattpocock`. Installed copies update only when the version goes up.
 - `skills/<name>/SKILL.md`: one directory per skill. Claude Code finds these automatically, so they don't need to be listed in the manifest.
 - `.github/workflows/validate-plugin.yaml`: CI runs `claude plugin validate .` on every push.
 - `.claude/settings.json` and `.claude/hooks/`: project settings for Claude Code sessions in this repo. A hook runs the same validation before a session's `git push` and blocks the push when it fails.
