@@ -63,6 +63,8 @@ Text from GitHub or from an agent's screen, such as `<title>`, `<task>` and an a
 
 **End** it with `hc kill <terminal>`, then `hc rm <terminal>`, which closes its tab. Its own sub-agents, such as an implementer's reviewer, end with it.
 
+`hc ls --json` lists terminals without their labels: narrow it with `--label`, and read a terminal's labels with `hc get <terminal> --json`.
+
 ## 0. Keep a watcher running
 
 The watcher, [`watch.sh`](watch.sh), checks every minute and sends this session `ready #<n> ...` when an issue joins the ready, unassigned and unblocked set, and `waiting <terminal> ...` when one of its agents starts waiting. Each foreman has one, running the current `watch.sh`:
@@ -72,7 +74,7 @@ script=$(git hash-object "${CLAUDE_SKILL_DIR}/watch.sh")
 hc ls --json --label foreman.role=watcher --label foreman.address=$HC_TERMINAL_ID
 ```
 
-A live watcher whose `foreman.script` label is not `$script` runs an older `watch.sh`: `hc kill` it. When no live watcher is left, start one from the main checkout, with `<ready-label>` from step 3:
+A live watcher whose `foreman.script` label (`hc get`) is not `$script` runs an older `watch.sh`: `hc kill` it. When no live watcher is left, start one from the main checkout, with `<ready-label>` from step 3:
 
 ```sh
 hc run --bg --no-notify \
@@ -85,11 +87,11 @@ It ends with this session. A watcher that fails to start does not stop the pass:
 
 ## 1. Clean up merged issues
 
-First **adopt** this repository's agents whose foreman is gone: those that `hc ls --json --label foreman.repo=$repo_id` lists with role `implementer` or `errand` and a `foreman.address` that `hc get` does not show `live`. Relabel each one `foreman.address=$HC_TERMINAL_ID`; the agents read the label each time they report.
+First **adopt** this repository's agents whose foreman is gone. For each `<role>` of `implementer` and `errand`, `hc ls --all --json --label foreman.repo=$repo_id --label foreman.role=<role>` lists them. Adopt each one that is live, or finished while its `cwd` still exists (it crashed), and whose `foreman.address` label is not a live terminal: relabel it `foreman.address=$HC_TERMINAL_ID`. A live agent reads the label each time it reports; a finished one joins this foreman's attention list.
 
 The foreman owns cleanup: a merged implementer waits for this step to end it, so its slot frees up for step 2. A dispatched issue `<n>` needs cleanup when its PR from branch `issue-<n>` is merged (`gh pr list --state merged --head issue-<n>`) and it still has either:
 
-- a live implementer of this repository: `hc ls --json --label foreman.role=implementer --label foreman.repo=$repo_id` lists them with their `foreman.issue` labels, or
+- a live implementer: `hc ls --json --label foreman.role=implementer --label foreman.repo=$repo_id --label foreman.issue=<n>` lists it, or
 - a worktree at `~/.herdr/worktrees/<repo>/issue-<n>`.
 
 Clean up each one in this order, whatever state its implementer is in. Ending the implementer first stops it before the git steps touch its worktree. A step whose target is already gone counts as done; retry a failed step once, then record its error and move on to the next issue.
