@@ -23,8 +23,9 @@ repo=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 worktrees="$HOME/.herdr/worktrees/$(basename "$repo")"
 cd "$repo"
 
-# Reads `gh pr list --json ...`, prints number, branch and title of each PR to
-# review. A bot's PR comes from a branch of this repository: a PR from a fork
+# Reads `gh pr list --json ...`, prints `review`, number, branch and title of
+# each PR to review, and the same with `unknown` for a bot's PR that does not
+# say which versions it updates from. A bot's PR comes from a branch of this repository: a PR from a fork
 # can imitate the branch name, so it never counts.
 #
 # A PR is major when Renovate says so, in its branch name (a group of majors) or
@@ -56,14 +57,22 @@ select_prs='
         capture("^\\|.*\\| `(?<from>[^`]+)` \\| `(?<to>[^`]+)` \\|"));
   def is_dependabot_major: any(dependabot_updates; goes_up);
 
+  def is_renovate_unknown: any(renovate_rows;
+    test("`[^`]+`\\s*(?:→|->)\\s*`[^`]+`")
+    or test("\\|\\s*(?:minor|patch|digest|pin|pinDigest|lockFileMaintenance|replacement|rollback|bump)\\s*\\|")) | not;
+  # Groups of requirement updates can leave out the old version:
+  # "Updates `pkg` to 3.0.0".
+  def is_dependabot_unknown:
+    ([dependabot_updates] | length) == 0 or (.body | test("(?:^|\n)Updates `[^`]+` to "));
+
   ($ARGS.positional | map(tonumber)) as $want
   | .[]
   | select(.isCrossRepository | not)
   | select(is_renovate or is_dependabot)
-  | select(if ($want | length) > 0 then .number | IN($want[])
-           elif is_renovate then is_renovate_major
-           else is_dependabot_major end)
-  | [.number, .headRefName, .title] | @tsv'
+  | (if ($want | length) > 0 then (if .number | IN($want[]) then "review" else empty end)
+     elif is_renovate then (if is_renovate_major then "review" elif is_renovate_unknown then "unknown" else empty end)
+     else (if is_dependabot_major then "review" elif is_dependabot_unknown then "unknown" else empty end) end) as $verdict
+  | [$verdict, .number, .headRefName, .title] | @tsv'
 
 # "chore(deps): update helm release kube-prometheus-stack to v94" -> "kube-prometheus-stack to v94"
 # "chore(deps): update ghcr.io/renovatebot/renovate docker tag to v45" -> "renovate to v45"
@@ -104,7 +113,7 @@ prs=$(gh pr list --state open --limit 200 --json number,title,headRefName,isCros
   jq -r "$select_prs" --args "$@")
 
 for pr; do
-  grep -q "^$pr"$'\t' <<<"$prs" || echo "skip  #$pr: not an open Renovate or Dependabot PR of this repository"
+  grep -q "^review"$'\t'"$pr"$'\t' <<<"$prs" || echo "skip  #$pr: not an open Renovate or Dependabot PR of this repository"
 done
 if [[ -z $prs ]]; then
   [[ $# -gt 0 ]] || echo "No open major-update PRs."
@@ -112,11 +121,13 @@ if [[ -z $prs ]]; then
 fi
 
 failed=false
-while IFS=$'\t' read -r -u 3 pr branch title; do
+while IFS=$'\t' read -r -u 3 verdict pr branch title; do
   name="#$pr $(short_title "$title")"
   dir="$worktrees/pr-$pr"
 
-  if [[ -e $dir ]]; then
+  if [[ $verdict == unknown ]]; then
+    echo "skip  $name: can't tell whether it is a major update, pass $pr to review it"
+  elif [[ -e $dir ]]; then
     echo "skip  $name: $dir already exists"
   elif $dry_run; then
     echo "would start  $name  in $dir"
