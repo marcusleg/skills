@@ -12,9 +12,9 @@ The plugin declares Matt Pocock's skills (`mattpocock-skills` from the `mattpoco
 
 The skills assume you work in herdr, with its `hc` and `herdr-app` CLIs on the `PATH`. They use `hc` to run and talk to other agents and `herdr-app` to show those agents in your window, and are not written to work without them.
 
-They also use the GitHub CLI, `gh`, signed in to the account that owns the pull requests, and `jq`.
+They also use the GitHub CLI, `gh`, signed in to the account that owns the pull requests (for a bot's pull requests, one that can merge them), and `jq`.
 
-Each repository you use them in needs Matt Pocock's skills set up: run `/mattpocock-skills:setup-matt-pocock-skills` once, with GitHub as the issue tracker. It writes the `docs/agents/` files that tell the skills where issues live and which labels mean what.
+Each repository you use `review-loop-and-merge` or `foreman` in needs Matt Pocock's skills set up: run `/mattpocock-skills:setup-matt-pocock-skills` once, with GitHub as the issue tracker. It writes the `docs/agents/` files that tell the skills where issues live and which labels mean what.
 
 ## Installation
 
