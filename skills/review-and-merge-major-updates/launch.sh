@@ -78,13 +78,16 @@ short_title() {
 }
 
 # start <pr> <branch> <title> <name> <dir>
+# Sets new_branch to whether it created the local branch.
 start() {
   local pr=$1 branch=$2 title=$3 name=$4 dir=$5 task
+  new_branch=false
   if git show-ref -q --verify "refs/heads/$branch"; then
     git worktree add -q "$dir" "$branch" &&
       git -C "$dir" merge -q --ff-only "origin/$branch" || return 1
   else
     git worktree add -q --track -b "$branch" "$dir" "origin/$branch" || return 1
+    new_branch=true
   fi
   task=$(jq -Rrs --arg pr "$pr" --arg branch "$branch" --arg title "$title" \
     'gsub("\\{\\{PR\\}\\}"; $pr) | gsub("\\{\\{BRANCH\\}\\}"; $branch) | gsub("\\{\\{TITLE\\}\\}"; $title)' \
@@ -119,8 +122,10 @@ while IFS=$'\t' read -r -u 3 pr branch title; do
   elif start "$pr" "$branch" "$title" "$name" "$dir"; then
     echo "started  $name  in $dir"
   else
-    # Without its worktree, the next run tries this PR again.
+    # Without its worktree and a branch that can fall behind a force-push, the
+    # next run tries this PR again. A branch from before may hold commits.
     [[ ! -e $dir ]] || git worktree remove --force "$dir"
+    ! $new_branch || git branch -q -D "$branch"
     echo "failed  $name"
     failed=true
   fi
