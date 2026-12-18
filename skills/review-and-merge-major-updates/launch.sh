@@ -44,7 +44,7 @@ select_prs='
   def is_dependabot: .headRefName | startswith("dependabot/");
 
   # Release notes follow the first rule in the body and can hold tables too.
-  def renovate_rows: .body | gsub("\r"; "") | split("\n---\n")[0] | split("\n")[] | select(startswith("|"));
+  def renovate_rows: .body | gsub("\r"; "") | split("\n---\n")[0] // "" | split("\n")[] | select(startswith("|"));
   def renovate_major: (.headRefName | startswith("renovate/major-")) or any(renovate_rows;
     test("\\|\\s*major\\s*\\|")
     or ([capture("`(?<from>[^`]+)`\\s*(?:→|->)\\s*`(?<to>[^`]+)`")] | any(goes_up)));
