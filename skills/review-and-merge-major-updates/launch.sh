@@ -35,9 +35,9 @@ cd "$repo"
 #               or | pkg | `5.1.0` | `7.0.0` | for larger groups
 # shellcheck disable=SC2016
 select_prs='
-  def major:
+  def major_version:
     [match("(?:^|[\\s^~<>=|,v])([0-9]+)(?=$|[\\s.,|-])"; "g").captures[0].string | tonumber] | max;
-  def goes_up: (.from | major) as $from | (.to | major) as $to
+  def goes_up: (.from | major_version) as $from | (.to | major_version) as $to
     | $from != null and $to != null and $to > $from;
 
   def is_renovate: .headRefName | startswith("renovate/");
@@ -45,7 +45,7 @@ select_prs='
 
   # Release notes follow the first rule in the body and can hold tables too.
   def renovate_rows: .body | gsub("\r"; "") | split("\n---\n")[0] // "" | split("\n")[] | select(startswith("|"));
-  def renovate_major: (.headRefName | startswith("renovate/major-")) or any(renovate_rows;
+  def is_renovate_major: (.headRefName | startswith("renovate/major-")) or any(renovate_rows;
     test("\\|\\s*major\\s*\\|")
     or ([capture("`(?<from>[^`]+)`\\s*(?:→|->)\\s*`(?<to>[^`]+)`")] | any(goes_up)));
 
@@ -54,15 +54,15 @@ select_prs='
     (.body | gsub("\r"; "") | split("\n")[]
       | capture("^(?:Bumps|Updates) .*from (?<from>\\S+) to (?<to>\\S+)"),
         capture("^\\|.*\\| `(?<from>[^`]+)` \\| `(?<to>[^`]+)` \\|"));
-  def dependabot_major: any(dependabot_updates; goes_up);
+  def is_dependabot_major: any(dependabot_updates; goes_up);
 
   ($ARGS.positional | map(tonumber)) as $want
   | .[]
   | select(.isCrossRepository | not)
   | select(is_renovate or is_dependabot)
   | select(if ($want | length) > 0 then .number | IN($want[])
-           elif is_renovate then renovate_major
-           else dependabot_major end)
+           elif is_renovate then is_renovate_major
+           else is_dependabot_major end)
   | [.number, .headRefName, .title] | @tsv'
 
 # "chore(deps): update helm release kube-prometheus-stack to v94" -> "kube-prometheus-stack to v94"
