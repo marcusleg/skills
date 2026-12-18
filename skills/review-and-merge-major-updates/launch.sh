@@ -25,8 +25,8 @@ cd "$repo"
 
 # Reads `gh pr list --json ...`, prints `review`, number, branch and title of
 # each PR to review, and the same with `unknown` for a bot's PR that does not
-# say which versions it updates from. A bot's PR comes from a branch of this repository: a PR from a fork
-# can imitate the branch name, so it never counts.
+# say which versions it updates from. A bot's PR comes from a branch of this
+# repository: a PR from a fork can imitate the branch name, so it never counts.
 #
 # A PR is major when Renovate says so, in its branch name (a group of majors) or
 # in its table's Update column, which many configurations leave out. It is also
