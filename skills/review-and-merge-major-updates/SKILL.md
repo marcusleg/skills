@@ -1,11 +1,11 @@
 ---
-name: reviewing-major-updates
+name: review-and-merge-major-updates
 description: Review the open major-version PRs from Renovate and Dependabot, one agent per PR, and merge the risk-free ones.
 disable-model-invocation: true
 argument-hint: "[PR number...]"
 ---
 
-# Reviewing major updates
+# Review and merge major updates
 
 Each open major-update PR from Renovate or Dependabot gets its own Opus agent, git worktree (`~/.herdr/worktrees/<repo>/pr-<N>`) and herdr space named `#<PR> <dependency> to <version>`, e.g. `#465 kube-prometheus-stack to v94`. The agent's task is [`prompt.md`](prompt.md). Invoking this skill is the user's permission for each agent to merge its own PR when `prompt.md` calls it risk-free.
 
