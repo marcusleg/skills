@@ -17,8 +17,8 @@ Each open major-update PR from Renovate or Dependabot gets its own Opus agent, g
    "${CLAUDE_SKILL_DIR}/launch.sh" 465 383     # only these PRs, any update type
    ```
 
-   It skips a PR whose worktree already exists, so a re-run starts only new PRs. Done when every PR has a `started`, `skip` or `failed` line.
-2. Tell the user which spaces started and which PRs failed with what error, then stop. The agents report in their own spaces, where the user also answers their permission prompts.
+   It skips a PR whose worktree already exists, so a re-run starts only new PRs, and a bot's PR that doesn't say whether its update is major. Done when every PR has a `started`, `skip` or `failed` line.
+2. Tell the user which spaces started and which PRs failed with what error, and which were skipped because their update type is unknown, then stop. The agents report in their own spaces, where the user also answers their permission prompts.
 
 ## Cleanup
 
