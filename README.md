@@ -2,7 +2,7 @@
 
 Opinionated [Claude Code](https://claude.com/claude-code) skills for automated agentic workflows, built on [Matt Pocock's skills](https://github.com/mattpocock/skills): agents pick up ready issues, review each other's pull requests and merge them.
 
-They follow one way of working: issues and pull requests on GitHub, Matt Pocock's triage labels deciding what an agent may pick up, and agents running in herdr. Any repository set up that way can use them.
+Apart from `setup-agents-md`, they follow one way of working: issues and pull requests on GitHub, Matt Pocock's triage labels deciding what an agent may pick up, and agents running in herdr. Any repository set up that way can use them.
 
 ## Dependencies
 

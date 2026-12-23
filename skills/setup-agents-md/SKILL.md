@@ -12,7 +12,7 @@ This skill makes sure a repository's root `AGENTS.md` states the three **rules**
 | --- | --- |
 | **Git remote** | Which CLI agents use on the repository's git remote, or how they work on it without one: what step 2 finds. It covers pull requests and CI status. |
 | **Pull requests** | An agent may open a pull request for its own changes, or ask for one where someone else opens them. Merging one takes explicit approval, from the human user or from an agent in charge of orchestrating the work. The repository's merge method, the one step 3 finds, and how to merge that way: by the remote CLI, or by whoever merges without one. The merged branch leaves `origin`, deleted by the merge, by the forge or by a `git push`. |
-| **Code comments** | Comments describe the code as it is: what it does where that isn't obvious, and why. They carry no history of changes. History belongs in the commit message and the pull request description. |
+| **Code comments** | Comments describe the code as it is: what it does when that isn't obvious, and why. They carry no history of changes. History belongs in the commit message and the pull request description. |
 
 A rule **holds** when the file itself states every part of it, in whatever words and under whatever heading.
 
@@ -47,7 +47,7 @@ A target that already says how agents work on the remote without a CLI settles t
 | Forgejo, Gitea | `tea` | `tea logins list` | `tea pulls` |
 | Forgejo | `fj` | `fj auth list` | `fj pr search` |
 
-Forgejo has two rows: the one signed in to the host comes first. A candidate outside the table has its list command in its `--help`.
+Forgejo has two rows: the one signed in to the host comes first. On the `tea` row, the forge is Forgejo where `tea api /api/forgejo/v1/version` answers, and Gitea otherwise. A candidate outside the table has its list command in its `--help`.
 
 The remote CLI is the first candidate whose list command answers in the repository without an error: a repository with no open pull request lists none. When none answers:
 
