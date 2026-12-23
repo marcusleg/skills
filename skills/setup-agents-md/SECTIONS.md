@@ -4,41 +4,23 @@ The text each rule of [`setup-agents-md`](SKILL.md) is written from. A new `AGEN
 
 ## Git remote
 
-One section per CLI. Each names the forge, the CLI, the commands that open and show a pull request, and the commands that show CI status.
+```markdown
+## Git remote
 
-`gh`:
+The remote is on <forge>. Use the `<cli>` CLI for everything on it: pull requests (`<open one>`, `<show one>`), CI status (`<show it>`), issues and releases.
+```
+
+- `<forge>` and `<cli>` are the ones step 2 found.
+- Each command comes from `<cli> --help`, so it exists in the installed version: the ones that open a pull request, show one, and show the CI status of a branch or pull request. Two commands for CI status are fine where one shows the result and another the failing log. For a CLI that is not installed, write the sentence without the parentheses.
+- Where the forge has its own name for a pull request, introduce it in the first sentence and use it in the second. On GitLab: `The remote is on GitLab, where a pull request is a merge request.`, then `merge requests (…)`.
+
+With no CLI, the section says how agents work on the remote instead:
 
 ```markdown
 ## Git remote
 
-The remote is on GitHub. Use the `gh` CLI for everything on it: pull requests (`gh pr create`, `gh pr view`), CI status (`gh pr checks`, `gh run view <run> --log-failed`), issues and releases.
+The remote is on <forge>, and no CLI is used for it. <How to open a pull request and how to check CI status, from the user's answer.>
 ```
-
-`glab`:
-
-```markdown
-## Git remote
-
-The remote is on GitLab, where a pull request is a merge request. Use the `glab` CLI for everything on it: merge requests (`glab mr create`, `glab mr view`), CI status (`glab ci status`, `glab ci trace <job>`), issues and releases.
-```
-
-`tea`, with `Forgejo` for `Gitea` where the remote is on Forgejo:
-
-```markdown
-## Git remote
-
-The remote is on Gitea. Use the `tea` CLI for everything on it: pull requests (`tea pulls create`, `tea pulls <number>`), CI status (`tea pulls --fields index,title,state,ci`), issues and releases.
-```
-
-`fj`:
-
-```markdown
-## Git remote
-
-The remote is on Forgejo. Use the `fj` CLI for everything on it: pull requests (`fj pr create`, `fj pr view`), CI status (`fj pr status`, `fj actions tasks`), issues and releases.
-```
-
-For any other CLI, write the section in the same shape, with the commands its `--help` gives for a pull request and for CI status.
 
 ## Pull requests
 
