@@ -1,6 +1,6 @@
 ---
 name: setup-agents-md
-description: Check a repository's AGENTS.md for the CLI of its git remote, the pull request rule and the code comment rule, and add or correct what is missing. Recommends renaming a CLAUDE.md to AGENTS.md, and deleting one that only points to it.
+description: Check a repository's AGENTS.md for the CLI of its git remote, the pull request rule and the code comment rule, and add or correct what is missing. Leaves no CLAUDE.md behind: it is renamed to AGENTS.md, or deleted where it only points to it.
 disable-model-invocation: true
 ---
 
@@ -18,16 +18,15 @@ A rule **holds** when the file itself states every part of it, in whatever words
 
 ## 1. Find the file
 
-List the instruction files: `git ls-files -co --exclude-standard | grep -E '(^|/)(AGENTS|CLAUDE)\.md$'`. The **target** is the file the rules go into, the root `AGENTS.md` where there is one. A `CLAUDE.md` at the root or in `.claude/` decides the rest:
+List the instruction files: `git ls-files -co --exclude-standard | grep -E '(^|/)(AGENTS|CLAUDE)\.md$'`. The **target** is the file the rules go into: the root `AGENTS.md`, the name agents of every vendor read. Claude Code reads it too from v2.1.277 on, so no `CLAUDE.md` stays. One at the root or in `.claude/` goes one of three ways:
 
-- **`CLAUDE.md` without `AGENTS.md`**, or with one that is only a symlink to it: recommend renaming it to the root `AGENTS.md`, the name agents of every vendor read. On a yes, rename it (`git mv` for a tracked file, with `-f` over the symlink), fix the references to the old path that `git grep -n 'CLAUDE\.md'` finds, and the new file is the target. On a no, `CLAUDE.md` is the target.
-- **Redundant `CLAUDE.md` beside `AGENTS.md`**: one that adds nothing to `AGENTS.md`. It only imports it (`@AGENTS.md`), only says to read it, is a symlink to it, or repeats its text. Claude Code reads `AGENTS.md` itself from v2.1.277 on, so recommend deleting it. On a yes, delete it (`git rm` for a tracked file) and fix the references as above. On a no, it stays.
-- **`CLAUDE.md` with instructions of its own beside `AGENTS.md`**: Claude Code reads it in place of `AGENTS.md`, so recommend moving them into `AGENTS.md`. On a yes, append them to `AGENTS.md` as they are, without a line that imports `AGENTS.md`, delete `CLAUDE.md` and fix the references as above. On a no, it stays as it is: step 4 reads it beside the target, and your report quotes what it says against a rule.
-- **Neither file**: step 5 creates `AGENTS.md`.
+- **No `AGENTS.md`**, or one that is only a symlink to the `CLAUDE.md`: rename the `CLAUDE.md` to the root `AGENTS.md` (`git mv` for a tracked file, with `-f` over the symlink).
+- **Nothing of its own beside `AGENTS.md`**: it only imports it (`@AGENTS.md`), only says to read it, is a symlink to it, or repeats its text. Delete it (`git rm` for a tracked file).
+- **Instructions of its own beside `AGENTS.md`**: append them to `AGENTS.md` as they are, without a line that imports `AGENTS.md`, and delete the `CLAUDE.md`.
 
-A `CLAUDE.md` in any other directory gets the same recommendations, with the `AGENTS.md` beside it. Put every recommendation to the user in one question.
+Then fix the references to the old path that `git grep -n 'CLAUDE\.md'` finds. A `CLAUDE.md` in any other directory goes the same way, with the `AGENTS.md` beside it. With neither file at the root, step 5 creates `AGENTS.md`.
 
-Done when the user has answered each recommendation, the renames, deletions and moves they agreed to are made, and the target is settled.
+Done when no `CLAUDE.md` is left and no reference points to one.
 
 ## 2. Find the remote CLI
 
@@ -82,7 +81,7 @@ Done when you have one merge method, and a yes or no on the forge deleting merge
 
 ## 4. Check the rules
 
-Read the target and give each rule a verdict. A `CLAUDE.md` at the root or in `.claude/` that the user kept beside it gets no verdict: note what it says against a rule, for the report.
+Read the target and give each rule a verdict.
 
 - **holds**
 - **partial**: the file states a part of the rule and leaves another unstated, or states a part differently from the rule. Naming another CLI than step 2 found, or another merge method than step 3 found, is stating it differently.
@@ -106,4 +105,4 @@ Done when a second pass of step 4 gives **holds** three times, and the working t
 
 ## 6. Report
 
-Tell the user, per rule, its verdict and the section you added, quoting everything you cut: it may have been a choice. Add how you found the remote CLI and whether its list command answered, what settled the merge method, and what became of each `CLAUDE.md`, with the references you fixed and what a kept one says against a rule. Where a kept one with instructions of its own does not import `AGENTS.md`, say that Claude Code reads only that `CLAUDE.md` there, without the rules. The edits stay uncommitted, for the user to read first.
+Tell the user, per rule, its verdict and the section you added, quoting everything you cut: it may have been a choice. Add how you found the remote CLI and whether its list command answered, what settled the merge method, and what became of each `CLAUDE.md`, with the references you fixed. The edits stay uncommitted, for the user to read first.
