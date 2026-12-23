@@ -28,7 +28,19 @@ The remote is on <forge>, and no CLI is used for it. <How to open a pull request
 ## Pull requests
 
 You may open a pull request for your own changes. Merge a pull request only with explicit approval, from the human user or from an agent in charge of orchestrating the work.
+
+Merge with <method> and delete the merged branch from `origin`: `<merge command>`.
 ```
+
+- `<method>` is the one step 3 found, as the forge calls it: `a squash`, `a rebase`, `a merge commit`.
+- `<merge command>` comes from the remote CLI's `--help`: the command that merges a pull request with that method and deletes its branch, as in `gh pr merge <number> --squash --delete-branch`. Where the CLI's merge command cannot delete the branch, follow it with `git push origin --delete <branch>`.
+- Where the forge deletes merged branches itself, the command leaves the deletion out and the paragraph says who does it:
+
+  ```markdown
+  Merge with <method>: `<merge command>`. <forge> deletes the merged branch itself.
+  ```
+
+- With no CLI, the paragraph names the method and who merges, from the user's answer in step 2, and gives `git push origin --delete <branch>` for the branch.
 
 ## Code comments
 
