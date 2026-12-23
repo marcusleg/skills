@@ -47,11 +47,11 @@ A target that already says how agents work on the remote without a CLI settles t
 | Forgejo, Gitea | `tea` | `tea logins list` | `tea pulls` |
 | Forgejo | `fj` | `fj auth list` | `fj pr search` |
 
-Forgejo has two rows: the one signed in to the host comes first. On the `tea` row, the forge is Forgejo where `tea api /api/forgejo/v1/version` answers, and Gitea otherwise. A candidate outside the table has its list command in its `--help`.
+Forgejo has two rows: the one signed in to the host comes first, and `tea` with neither or both signed in. On the `tea` row, the forge is Forgejo where `tea api /api/forgejo/v1/version` answers, and Gitea otherwise. A candidate outside the table has its list command in its `--help`.
 
 The remote CLI is the first candidate whose list command answers in the repository without an error: a repository with no open pull request lists none. When none answers:
 
-- **The row's CLI is installed**, but not signed in or unable to reach the repository: it stands, with the failure in your report.
+- **The row's CLI is installed**, the first of Forgejo's two that is, but not signed in or unable to reach the repository: it stands, with the failure in your report.
 - **Otherwise**, with the row's CLI not installed or the forge without a row: ask the user which CLI agents use on the remote, or how they open a pull request, check CI status and merge with no CLI: an MCP server, the forge's API, handing the branch to the user.
 
 When the row's CLI answers that the host runs another forge than the list gave, settle the forge again from the list's next item.
@@ -68,7 +68,7 @@ The **merge method** is how the repository's pull requests are merged: with a me
 | GitLab | `glab api projects/:id` | `merge_method` with `squash_option` | counts as a no |
 | Forgejo, Gitea | `tea api repos/{owner}/{repo}` | the `allow_…` fields, `default_merge_style` | counts as a no |
 
-GitLab's and Forgejo's own settings for it only preset the merge form, which a merge from the CLI may not go through.
+On GitLab, Forgejo and Gitea, the setting for deleting merged branches only presets the merge form, which a merge from the CLI may not go through.
 
 The first of these that names one method settles it:
 
@@ -81,7 +81,7 @@ Done when you have one merge method, and a yes or no on the forge deleting merge
 
 ## 4. Check the rules
 
-Read the target and give each rule a verdict. A root `CLAUDE.md` the user kept beside it gets no verdict: note what it says against a rule, for the report.
+Read the target and give each rule a verdict. A `CLAUDE.md` at the root or in `.claude/` that the user kept beside it gets no verdict: note what it says against a rule, for the report.
 
 - **holds**
 - **partial**: the file states a part of the rule and leaves another unstated, or states a part differently from the rule. Naming another CLI than step 2 found, or another merge method than step 3 found, is stating it differently.
@@ -105,4 +105,4 @@ Done when a second pass of step 4 gives **holds** three times, and the working t
 
 ## 6. Report
 
-Tell the user, per rule, its verdict and the section you added, quoting everything you cut: it may have been a choice. Add how you found the remote CLI and whether its list command answered, what settled the merge method, and what became of each `CLAUDE.md`, with the references you fixed. The edits stay uncommitted, for the user to read first.
+Tell the user, per rule, its verdict and the section you added, quoting everything you cut: it may have been a choice. Add how you found the remote CLI and whether its list command answered, what settled the merge method, and what became of each `CLAUDE.md`, with the references you fixed and what a kept one says against a rule. The edits stay uncommitted, for the user to read first.
