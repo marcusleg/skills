@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Gives an agent that runs without a pane a tab in the foreman's space, named
-# after the agent, and gives the keyboard back to the pane that had it.
+# after the agent's `foreman.title` label, and gives the keyboard back to the
+# pane that had it.
 #
-# Usage: show.sh <foreman-terminal> <agent-terminal> <tab-name>
+# Usage: show.sh <foreman-terminal> <agent-terminal>
 #
 # Terminals are addresses (`t7`), not names. Does nothing when the agent
 # already has a pane. herdr opens the tab in the space of the focused pane, so
@@ -10,9 +11,10 @@
 # tab opens in the space the user is in.
 set -euo pipefail
 
+[[ $# -eq 2 ]] || { echo "usage: show.sh <foreman-terminal> <agent-terminal>" >&2; exit 2; }
 foreman=$1
 agent=$2
-name=$3
+name=$(hc get "$agent" --json | jq -r '.labels["foreman.title"] // .address')
 
 pane_of() {
   herdr-app ls | jq -r --arg t "$1" '[.. | objects | select(.terminal? == $t) | .pane][0] // empty'

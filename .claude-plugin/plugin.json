@@ -1,6 +1,6 @@
 {
   "name": "marcusleg-skills",
-  "version": "0.8.1",
+  "version": "1.0.0",
   "description": "Deprecated: install these skills with the skills CLI instead (npx skills@latest add marcusleg/skills). Opinionated skills for automated agentic workflows, built on Matt Pocock's skills: agents pick up ready issues, review each other's pull requests and merge them.",
   "author": {
     "name": "Marcus Legendre",

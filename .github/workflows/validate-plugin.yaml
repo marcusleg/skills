@@ -23,11 +23,11 @@ jobs:
       - name: Validate Plugin
         run: claude plugin validate .
       # A skill is installed as a directory of its own, so each one that starts
-      # agents ships its own copy of the script.
+      # agents in the session's harness ships its own copy of the script.
       - name: Compare The Copies Of agent-command.sh
         run: |
           for copy in skills/*/agent-command.sh; do
-            cmp skills/foreman/agent-command.sh "$copy"
+            cmp skills/review-loop-and-merge/agent-command.sh "$copy"
           done
 
   install:
