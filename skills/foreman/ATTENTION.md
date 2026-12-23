@@ -1,64 +1,64 @@
 # Attention list
 
-The foreman manages the agents it dispatched, implementers and errands, and is how they reach the user. An agent that needs the user writes its question in its own session; the foreman gives that session a tab and points the user there with the **attention list**: the waiting agents in the order the user should take them, each with what it needs. The conversation itself happens in the agent's session: the foreman leaves the answers to the user.
+An implementer that needs the user writes its question in its own session and ends its turn. The foreman gives that session a tab and points the user there with the **attention list**: the stopped implementers in the order the user should take them, each with what it needs. The conversation itself happens in the implementer's session: the foreman leaves the answers to the user.
 
-## Waiting agents
+## Stopped agents
 
-List this foreman's agents, for each `<role>` of `implementer` and `errand`:
+After its report, `pass.sh` prints one line per stopped implementer of this repository:
 
-```sh
-hc ls --all --json --label foreman.address=$HC_TERMINAL_ID --label foreman.role=<role>
+```json
+{"terminal": "t17k", "title": "#196 Add a dark mode toggle", "turn": 3, "state": "live", "listed": false, "need": ""}
 ```
 
-A **waiting agent** is one of them that is either:
+- `listed`: whether the list already has it at this `turn`. One with `false` is a **newcomer**.
+- `need`: what the list says it needs. Empty for a newcomer.
+- `state`: `live`, or `finished` for one whose terminal exited while its worktree still exists: it crashed or was closed.
 
-- live with status `done` (its turn ended), `blocked` (a permission prompt or question) or `error`, or with status `idle` after its first turn (a `turn` above 0), which is how OpenCode reports a turn that ended, or
-- finished while its worktree, its `cwd`, still exists: it crashed or was closed without cleanup.
+The pass leaves out implementers whose PR has merged, which it cleans up, and those the user dismissed at their current turn.
 
-These are not waiting: an implementer whose PR has merged (step 1 of a pass cleans it up), and an agent the user dismissed at its current turn (its `foreman.dismissed` label, from `hc get <terminal>`, equals its `turn`).
+## List the newcomers
 
-## Keep the list
+For each newcomer:
 
-The list lives on the waiting agents as labels, so it survives between turns. Each waiting agent gets:
+1. **Need**: read the end of its screen with `hc read <terminal>`, and put what it needs in a few words: the question it asks, the permission it waits on, the error it hit. A finished one needs `Exited`. In front goes the kind of need:
+   - ❓ a question or decision
+   - 🔐 a permission prompt
+   - 💥 an error, or a terminal that exited
+   - 📄 a report to read
+2. **Label** it, so later passes know it is listed:
 
-- `foreman.listed`: its current `turn`, so later updates know the rest is current.
-- `foreman.rank`: its position in the list, from 1.
-- `foreman.need`: `<emoji> <what it needs>`.
+   ```sh
+   hc label <terminal> foreman.listed=<turn> 'foreman.need=<emoji> <what it needs>'
+   ```
 
-```sh
-hc label <terminal> foreman.listed=<turn> foreman.rank=<position> 'foreman.need=<emoji> <what it needs>'
-```
+   The need goes in single quotes, with each `'` inside written as `'\''`, so the shell passes it as written.
 
-Quote the need as [`SKILL.md`](SKILL.md#agents) says.
-
-- `<emoji>`: the kind of need, one of:
-  - ❓ a question or decision
-  - 🔐 a permission prompt
-  - 💥 an error, or a terminal that exited
-  - 📄 a report to read
-- `<what it needs>`: a few words. Take them from the agent's `human attention needed` request when it sent one this turn; otherwise read the end of its screen (`hc read <terminal>`): the question it asks, the permission it waits on, the error it hit, `Report ready` for an errand that finished its task, `Exited` for a finished terminal.
-
-The user works down the list from the top, one agent after another, so the order is the plan for their attention. Weigh two pulls and use judgment:
-
-- **Urgency**: an agent stalled until the user answers, a blocked prompt, work other issues wait on, and how long it has waited pull an agent up. A report that is only there to read can usually wait.
-- **Context switching**: agents about the same area, issue or kind of decision sit next to each other, so the user stays in one topic.
-
-Update the list when an agent joins it: a waiting agent whose `foreman.listed` label is not its current `turn`. A `human attention needed` request or the watcher's `waiting` message is the usual sign. Rank the newcomer among the agents already listed and relabel those whose position changed. Show the newcomer ([`SKILL.md`](SKILL.md#agents)) unless it has finished, then show the list. A finished agent has no session to show: its tab, if it had one, closed with it.
-
-Done when every waiting agent carries `foreman.listed` for its current turn, every live newcomer has a tab, and a changed list is shown.
+3. **Show** it, unless it has finished: `<skill-dir>/show.sh "$HC_TERMINAL_ID" <terminal>`. [`show.sh`](show.sh) gives it a tab in this session's space, named after its title, and keeps the user's keyboard where it was. A finished one has no session to show.
 
 ## Show the list
 
-Show the list in this session when it changes and when the user asks what needs them, as a table in its order. During a pass, the report's Needs you section ([`SKILL.md`](SKILL.md), step 6) is that showing:
+Show the list after the report when the pass had a newcomer, and when the user asks what needs them, as a table:
 
 ```
 | Agent | Needs |
 |---|---|
-| **<name>** | <emoji> <what it needs> |
+| **<title>** | <emoji> <what it needs> |
 ```
 
-`<name>` is its `foreman.title` label, which its tab carries. With no agent waiting, say so in one line.
+With no stopped agent, say so in one line.
 
-## Dismiss an agent
+The user works down the table from the top, one implementer after another, so its order is the plan for their attention. Weigh two pulls and use judgment:
 
-When the user is done with an agent ("done with #941"), label it `foreman.dismissed=<turn>` and park it ([`SKILL.md`](SKILL.md#agents)). It rejoins the list when it waits again on a later turn. A request to clean up an errand follows [`ERRAND.md`](ERRAND.md) instead.
+- **Urgency**: a blocked prompt, work other issues wait on, and how long it has waited pull an implementer up. A report that is only there to read can usually wait.
+- **Context switching**: implementers about the same area or kind of decision sit next to each other, so the user stays in one topic.
+
+## Dismiss an implementer
+
+When the user is done with one ("done with #941"), label it with its current turn, from `hc get <terminal> --json`, and take its tab away while it runs on:
+
+```sh
+hc label <terminal> foreman.dismissed=<turn>
+herdr-app do terminal.park --terminal <terminal>
+```
+
+It rejoins the list when it stops again on a later turn.
