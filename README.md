@@ -40,13 +40,10 @@ Run the last command in each project that installs the plugin, with the scope it
 
 ## Requirements
 
-`setup-agents-md` and `declaude` need none of this.
-
-The other three skills run in Claude Code, whichever way you installed them, and start their agents with the `claude` CLI. They assume you work in herdr, with its `hc` and `herdr-app` CLIs on the `PATH`: they use `hc` to run and talk to other agents and `herdr-app` to show those agents in your window, and are not written to work without them.
-
-They also use the GitHub CLI, `gh`, signed in to the account that owns the pull requests (for a bot's pull requests, one that can merge them), and `jq`.
-
-Each repository you use `review-loop-and-merge` or `foreman` in needs Matt Pocock's skills set up: run his `setup-matt-pocock-skills` skill once, with GitHub as the issue tracker. It writes the `docs/agents/` files that tell the skills where issues live and which labels mean what.
+- herdr, with its `hc` and `herdr-app` CLIs on the `PATH`. The skills use `hc` to run and talk to other agents and `herdr-app` to show those agents in your window.
+- The GitHub CLI, `gh`, signed in to the account that owns the pull requests (for a bot's pull requests, one that can merge them), and `jq`.
+- Claude Code's `claude` CLI, which the skills start their agents with.
+- Matt Pocock's skills set up in each repository: run his `setup-matt-pocock-skills` skill once, with GitHub as the issue tracker. It writes the `docs/agents/` files that tell the skills where issues live and which labels mean what.
 
 ## Layout
 
