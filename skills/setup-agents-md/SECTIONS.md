@@ -7,7 +7,7 @@ The text each rule of [`setup-agents-md`](SKILL.md) is written from. A new `AGEN
 ```markdown
 ## Git remote
 
-The remote is on <forge>. Use the `<cli>` CLI for everything on it: pull requests (`<open one>`, `<show one>`), CI status (`<show it>`), issues and releases.
+The remote is on <forge>. Use the `<cli>` CLI on it: for pull requests (`<open one>`, `<show one>`) and for CI status (`<show it>`).
 ```
 
 - `<forge>` and `<cli>` are the ones step 2 found.
