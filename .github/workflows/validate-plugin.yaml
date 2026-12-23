@@ -22,6 +22,13 @@ jobs:
       # Needs no sign-in. Warnings pass: the plugin has no icon.
       - name: Validate Plugin
         run: claude plugin validate .
+      # A skill is installed as a directory of its own, so each one that starts
+      # agents ships its own copy of the script.
+      - name: Compare The Copies Of agent-command.sh
+        run: |
+          for copy in skills/*/agent-command.sh; do
+            cmp skills/foreman/agent-command.sh "$copy"
+          done
 
   install:
     name: Install With The Skills CLI

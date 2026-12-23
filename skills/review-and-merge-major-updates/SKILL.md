@@ -7,7 +7,7 @@ argument-hint: "[PR number...]"
 
 # Review and merge major updates
 
-Each open major-update PR from Renovate or Dependabot gets its own Opus agent, git worktree (`~/.herdr/worktrees/<repo>/pr-<N>`) and herdr space named `#<PR> <dependency> to <version>`, e.g. `#465 kube-prometheus-stack to v94`. The agent's task is [`prompt.md`](prompt.md). Invoking this skill is the user's permission for each agent to merge its own PR when `prompt.md` calls it risk-free.
+Each open major-update PR from Renovate or Dependabot gets its own agent, git worktree (`~/.herdr/worktrees/<repo>/pr-<N>`) and herdr space named `#<PR> <dependency> to <version>`, e.g. `#465 kube-prometheus-stack to v94`. The agent runs in the harness you run in, which is Claude Code, OpenCode or Pi, on Opus where that harness has it. Its task is [`prompt.md`](prompt.md). Invoking this skill is the user's permission for each agent to merge its own PR when `prompt.md` calls it risk-free.
 
 1. Start the agents from inside the repository with `launch.sh`, which is the only launcher: it gives each agent a herdr space the user can see. `<skill-dir>` is this skill's directory, the one this file is in, as an absolute path.
 
