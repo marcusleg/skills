@@ -20,13 +20,13 @@ A rule **holds** when the file itself states every part of it, in whatever words
 
 List the instruction files: `git ls-files -co --exclude-standard | grep -E '(^|/)(AGENTS|CLAUDE)\.md$'`. The **target** is the file the rules go into, the root `AGENTS.md` where there is one. A `CLAUDE.md` at the root or in `.claude/` decides the rest:
 
-- **`CLAUDE.md` without `AGENTS.md`**: recommend renaming it to the root `AGENTS.md`, the name agents of every vendor read. On a yes, `git mv` it, fix the references to the old path that `git grep -n 'CLAUDE\.md'` finds, and the new file is the target. On a no, `CLAUDE.md` is the target.
-- **`CLAUDE.md` beside `AGENTS.md`**: one that only imports `AGENTS.md` (`@AGENTS.md`) or is a symlink to it stays. One with instructions of its own gets the recommendation to move them into `AGENTS.md`.
+- **`CLAUDE.md` without `AGENTS.md`**: recommend renaming it to the root `AGENTS.md`, the name agents of every vendor read. On a yes, rename it (`git mv` for a tracked file), fix the references to the old path that `git grep -n 'CLAUDE\.md'` finds, and the new file is the target. On a no, `CLAUDE.md` is the target.
+- **`CLAUDE.md` beside `AGENTS.md`**: one that only imports `AGENTS.md` (`@AGENTS.md`) or is a symlink to it stays. One with instructions of its own gets the recommendation to move them into `AGENTS.md`. On a yes, append them to `AGENTS.md` as they are, delete `CLAUDE.md` and fix the references as above. On a no, it stays as it is: step 4 reads it beside the target, and your report quotes what it says against a rule.
 - **Neither file**: step 5 creates `AGENTS.md`.
 
-A `CLAUDE.md` in any other directory gets the same recommendation, to an `AGENTS.md` beside it. Put every recommendation to the user in one question.
+A `CLAUDE.md` in any other directory gets the same two recommendations, with the `AGENTS.md` beside it. Put every recommendation to the user in one question.
 
-Done when the user has answered each recommendation and the target is settled.
+Done when the user has answered each recommendation, the renames and moves they agreed to are made, and the target is settled.
 
 ## 2. Find the remote CLI
 
@@ -79,7 +79,7 @@ Done when you have one merge method, and a yes or no on the forge deleting merge
 
 ## 4. Check the rules
 
-Read the target and give each rule a verdict:
+Read the target and give each rule a verdict. A root `CLAUDE.md` the user kept beside it gets no verdict: note what it says against a rule, for the report.
 
 - **holds**
 - **partial**: the file states a part of the rule and leaves another unstated, or states a part differently from the rule. Naming another CLI than step 2 found, or another merge method than step 3 found, is stating it differently.
@@ -99,8 +99,8 @@ Each rule that does not hold gets its section from [`SECTIONS.md`](SECTIONS.md),
 
 Several added sections keep the order of `SECTIONS.md`.
 
-Done when a second pass of step 4 gives **holds** three times, and the working tree differs from `HEAD` only by the renames with their reference fixes, the cuts and the added sections.
+Done when a second pass of step 4 gives **holds** three times, and the working tree differs from `HEAD` only by step 1's renames and moves with their reference fixes, the cuts and the added sections.
 
 ## 6. Report
 
-Tell the user, per rule, its verdict and the section you added, quoting everything you cut: it may have been a choice. Add how you found the remote CLI and whether its list command answered, what settled the merge method, and what became of each `CLAUDE.md`. The edits stay uncommitted, for the user to read first.
+Tell the user, per rule, its verdict and the section you added, quoting everything you cut: it may have been a choice. Add how you found the remote CLI and whether its list command answered, what settled the merge method, and what became of each `CLAUDE.md`, with the references you fixed. The edits stay uncommitted, for the user to read first.
