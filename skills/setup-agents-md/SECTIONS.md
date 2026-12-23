@@ -1,6 +1,6 @@
 # Sections
 
-The text each rule of [`setup-agents-md`](SKILL.md) is written from. A new `AGENTS.md` is the heading `# AGENTS.md` and the three sections in this order.
+The text each rule of [`setup-agents-md`](SKILL.md) is written from. A new `AGENTS.md` is the heading `# AGENTS.md` and the three sections in this order. Fill the placeholders the notes under a template name; `<number>` and `<branch>` in a command stay as written, for the agent that runs it.
 
 ## Git remote
 
