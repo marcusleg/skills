@@ -41,17 +41,17 @@ Pruning drops references to branches GitHub has deleted, such as a merged PR's b
 
 ## Agents
 
-Implementers and errands are **agents**: Claude sessions this foreman starts in a worktree. An agent runs without a pane, listed in herdr's agent list under the foreman that started it, and gets a tab only while it needs the user.
+Implementers and errands are **agents**: sessions this foreman starts in a worktree, in the harness it runs in itself, which is Claude Code, OpenCode or Pi. An agent runs without a pane, listed in herdr's agent list under the foreman that started it, and gets a tab only while it needs the user.
 
 **Start** one with `<worktree>` as an absolute path:
 
 ```sh
-hc run --bg --json --no-notify --outlive-parent --cwd <worktree> --name <name> \
+<skill-dir>/start-agent.sh <model> <worktree> '<task>' --outlive-parent --name <name> \
   --label foreman.role=<role> --label foreman.repo=$repo_id \
-  --label foreman.address=$HC_TERMINAL_ID --label 'foreman.title=<title>' <labels> \
-  claude --model <model> --effort high --permission-mode auto '<task>'
+  --label foreman.address=$HC_TERMINAL_ID --label 'foreman.title=<title>' <labels>
 ```
 
+- [`start-agent.sh`](start-agent.sh) starts it with `hc run` in this foreman's harness, on `<model>`, at high effort and approving its own tool calls. The options after the task go to `hc run`. Where the harness has no model of that name, the script says on which model the agent starts instead: that one is its `<model>` in the report.
 - `--outlive-parent` keeps it running when this session ends or its tab closes. A later foreman adopts it (step 1).
 - `<name>`: what herdr's agent list shows. `<id>-<repo>`, with `<repo>` the directory name, lowercased, every character outside `a-z 0-9 - _` turned into `-`, cut to 32 characters. When another live terminal has the name, start it without `--name`.
 - `<title>`: what the user knows it by, for its tab and the attention list.
@@ -204,7 +204,7 @@ The **summary line** comes first and always carries these six fields in this ord
 **Sections** follow in this order, each only when it has an item, one item per line with its facts separated by ` · `. Running and Queued for a slot put all their items on one line.
 
 - ✅ Closed: `#<n> → PR #<pr> merged`, for each issue the `closed` count covers.
-- 🚀 Dispatched: `#<n> <issue title> · <model> · <effort>`, with the `--effort` it started with.
+- 🚀 Dispatched: `#<n> <issue title> · <model> · high`, with the model it started on and the effort every agent starts at.
 - ⚙️ Running: `#<n> <terminal>` for each implementer the `running` count covers, its `foreman.issue` label from `hc get`.
 - ⏳ Queued for a slot: `#<n>` for each queued candidate.
 - 🙋 Needs you: the attention table ([`ATTENTION.md`](ATTENTION.md)), when the list changed and is not empty. A list that changed to empty shows as `🙋 0 need you`.
