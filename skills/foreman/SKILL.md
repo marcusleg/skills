@@ -33,6 +33,7 @@ git fetch --prune origin
 Pruning drops references to branches GitHub has deleted, such as a merged PR's branch, so step 3 does not mistake them for work in progress. Worktrees start from `origin/$default`, so the main checkout's own branches stay as they are.
 
 - `<repo>`: the main checkout's directory name.
+- `<skill-dir>`: this skill's directory, the one this file is in, as an absolute path.
 - `<worktrees>`: `~/.herdr/worktrees/<repo>`. An issue's worktree is `<worktrees>/issue-<n>`, an errand's `<worktrees>/errand-<slug>`.
 - `<ready-label>`: the label `docs/agents/triage-labels.md` maps to `ready-for-agent`; without that file, `ready-for-agent`.
 
@@ -62,7 +63,7 @@ hc run --bg --json --no-notify --outlive-parent --cwd <worktree> --name <name> \
 **Show** it, when it needs the user, in a tab of this session's space named after its `foreman.title`, keeping the user's keyboard where it was:
 
 ```sh
-"${CLAUDE_SKILL_DIR}/show.sh" "$HC_TERMINAL_ID" <terminal> '<title>'
+<skill-dir>/show.sh "$HC_TERMINAL_ID" <terminal> '<title>'
 ```
 
 **Park** it, when the user is done with it, to take the tab away while it runs on: `herdr-app do terminal.park --terminal <terminal>`.
@@ -76,7 +77,7 @@ hc run --bg --json --no-notify --outlive-parent --cwd <worktree> --name <name> \
 The watcher, [`watch.sh`](watch.sh), checks every minute and sends this session `ready #<n> ...` when an issue joins the ready, unassigned and unblocked set, and `waiting <terminal> ...` when one of its agents starts waiting. Each foreman has one, running the current `watch.sh`:
 
 ```sh
-script=$(git hash-object "${CLAUDE_SKILL_DIR}/watch.sh")
+script=$(git hash-object <skill-dir>/watch.sh)
 hc ls --json --label foreman.role=watcher --label foreman.address=$HC_TERMINAL_ID
 ```
 
@@ -86,7 +87,7 @@ A live watcher whose `foreman.script` label (`hc get`) is not `$script` runs an 
 hc run --bg --no-notify \
   --label foreman.role=watcher --label foreman.repo=$repo_id \
   --label foreman.address=$HC_TERMINAL_ID --label foreman.script=$script \
-  "${CLAUDE_SKILL_DIR}/watch.sh" "$HC_TERMINAL_ID" <ready-label>
+  <skill-dir>/watch.sh "$HC_TERMINAL_ID" <ready-label>
 ```
 
 It ends with this session. A watcher that fails to start does not stop the pass: record the error for the report.
@@ -162,7 +163,7 @@ Done when the batch and each of its issues' model are known.
 With an empty batch, go to step 5. Otherwise, for each issue, in order, run these steps. Failures follow the setup's rule.
 
 1. **Worktree**: `git worktree add <worktrees>/issue-<n> -b issue-<n> "origin/$default"`
-2. **Implementer**: start an agent (see [Agents](#agents)) with role `implementer`, id `issue-<n>`, title `#<n> <issue title>`, the labels `--label foreman.issue=<n>`, the candidate's model, and the task `Work on GitHub issue #<n>. Follow ${CLAUDE_SKILL_DIR}/WORKER.md.`. Then `hc get <terminal>` shows it `live` with those labels. The implementer sends its `merged #<n>` report to `foreman.address`.
+2. **Implementer**: start an agent (see [Agents](#agents)) with role `implementer`, id `issue-<n>`, title `#<n> <issue title>`, the labels `--label foreman.issue=<n>`, the candidate's model, and the task `Work on GitHub issue #<n>. Follow <skill-dir>/WORKER.md.`. Then `hc get <terminal>` shows it `live` with those labels. The implementer sends its `merged #<n>` report to `foreman.address`.
 3. **Claim**: `gh issue edit <n> --add-assignee @me`.
 
 Done when every issue in the batch is claimed with a live, labeled implementer, or has its error recorded.

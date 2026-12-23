@@ -38,7 +38,7 @@ A **verdict comment** is a PR comment from your own GitHub account (`gh api user
    `<reviewer>` is the `address` that `hc run` prints. `<space>` is the `herdr.space` label in `hc get "$HC_TERMINAL_ID"`: carrying it, the reviewer opens in a new tab of your space, where the user can watch it. Without that label (you run without a pane, as a foreman's implementer does), leave out `--label herdr.space=<space>` and the rename: the reviewer runs without a pane too, under you in herdr's agent list. The rename only names that tab, whose id `herdr-app ls` lists: when it fails, go on. `<model>` is `fable` when you run on Fable, otherwise `opus`: never weaker than Opus, since its approval leads to an unattended merge.
 
 3. **Request a review**, noting the time first (`date -u +%FT%TZ`): `hc send --wait <reviewer> "<request>"`.
-   - To a reviewer that has not reviewed this PR: `Review PR #<pr>. Follow <reviewer-md>.` and nothing more, so it judges the PR on its own reading. `<reviewer-md>` is `${CLAUDE_SKILL_DIR}/REVIEWER.md` as an absolute path. A reviewer started in a later round reads the earlier verdicts from the PR.
+   - To a reviewer that has not reviewed this PR: `Review PR #<pr>. Follow <reviewer-md>.` and nothing more, so it judges the PR on its own reading. `<reviewer-md>` is the absolute path of [`REVIEWER.md`](REVIEWER.md), which is beside this file. A reviewer started in a later round reads the earlier verdicts from the PR.
    - To a reviewer that has reviewed this PR: `Re-review PR #<pr>: <each follow-up commit and what it fixes>`.
 
    A `timeout` reason means it is still working: run `hc wait <reviewer>` in a new tool call, again until its turn ends.
