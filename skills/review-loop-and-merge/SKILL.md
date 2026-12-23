@@ -15,7 +15,7 @@ Once per run, read the PR with `gh pr view --json number,url,state,baseRefName` 
 Two rules cover every change you make to the PR:
 
 - **Follow-up commits**: the PR opened with a tidy history, and the reviewer has read it. Each fix, for a finding or a nit, is a new commit on top whose message says what it fixes.
-- **Checks**: before every push, run the checks the repository's agent instructions (`AGENTS.md`, `CLAUDE.md`) require; all pass.
+- **Checks**: CI runs them on every push, and section 3 waits for them before the merge. This skill asks for no local run before a push; one that the repository's agent instructions (`AGENTS.md`, `CLAUDE.md`) require still happens.
 
 **Hand back** when the loop cannot go on without the user: comment on the PR what is open, ask the user in this session and end your turn. The PR stays open, and the reviewer stays live until your session ends: a later session starts a new one.
 
@@ -23,7 +23,7 @@ Two rules cover every change you make to the PR:
 
 A **verdict comment** is a PR comment from your own GitHub account (`gh api user --jq .login`), which the reviewer posts with, whose last line is exactly `Verdict: APPROVE` or `Verdict: CHANGES REQUESTED`. Comments from other accounts never count, and other comments may mention `Verdict:`. Up to **3 review rounds** per PR, one per verdict comment. Each round:
 
-1. **Sync**: `git fetch origin <base>`, rebase onto `origin/<base>`, run the checks and `git push --force-with-lease`. Fetching only the base keeps the lease meaningful: a push it rejects means someone else pushed to the PR's branch, so hand back.
+1. **Sync**: `git fetch origin <base>`, rebase onto `origin/<base>` and `git push --force-with-lease`. Fetching only the base keeps the lease meaningful: a push it rejects means someone else pushed to the PR's branch, so hand back.
 2. **Find the reviewer**: the live terminal that `hc ls --json --label review-loop.repo=<repo> --label review-loop.pr=<pr>` lists. With none, start one and wait until it is ready for input:
 
    ```sh
@@ -60,13 +60,13 @@ After the third round without an approval, or when a change needs a review round
 - **Fix** a nit whose change is local and keeps behavior the same: a comment, doc line, name, type or small readability edit.
 - **Answer** the others in one PR comment, one line each: why not now.
 
-The fixes get no new review: run the checks and `git push`. A fix that turns out to change behavior goes back to section 1 for another round.
+The fixes get no new review: `git push` them. A fix that turns out to change behavior goes back to section 1 for another round.
 
 Done when the PR is approved and every nit is fixed or answered, with the fixes pushed.
 
 ## 3. Merge
 
-1. **Sync** as in a review round. A rebase or a check that needed code changes needs another review round, counted toward the PR's 3: once the reviewer approves, come back to this step. A clean rebase needs none.
+1. **Sync** as in a review round. A rebase that needed code changes needs another review round, counted toward the PR's 3: once the reviewer approves, come back to this step. A clean rebase needs none.
 2. **Wait for CI**: `gh pr checks <pr> --watch`. A failure that needs a code fix needs another review round, as in step 1. The checks take a moment to appear after a push: while it reports none, try again for up to 2 minutes. A PR that still has none is outside what this skill merges, so hand back.
 3. **Merge** with the repository's method: `viewerDefaultMergeMethod` is `MERGE`, `SQUASH` or `REBASE`, so run `gh pr merge <pr> --merge|--squash|--rebase`. When GitHub refuses the merge (a required approval, for one), hand back: the repository's protections stay in force.
 4. **Close the reviewer**: `hc kill <reviewer>`, then `hc rm <reviewer>`, which also closes its tab.

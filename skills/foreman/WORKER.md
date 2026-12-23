@@ -14,10 +14,10 @@ The repository's agent instructions (`AGENTS.md`, `CLAUDE.md`) govern everything
 
 1. Read the issue: `gh issue view <n> --comments`.
 2. Set up the worktree as the agent instructions describe, then implement the issue.
-3. Run every check the agent instructions require; all pass.
-4. Push and open a PR against the default branch. The body starts with `Closes #<n>`.
+3. Push and open a PR against the default branch. The body starts with `Closes #<n>`.
+4. Wait for CI: `gh pr checks <pr> --watch`. The reviewer never starts on a red PR: fix what fails and push again. The checks take a moment to appear after a push: while it reports none, try again for up to 2 minutes. A PR that still has none is outside what section 2 merges: ask the user.
 
-Done when the PR is open and its checks pass locally.
+Done when the PR is open and its CI checks pass.
 
 ## 2. Review and merge
 
