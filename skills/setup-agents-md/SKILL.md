@@ -11,7 +11,7 @@ This skill makes sure a repository's root `AGENTS.md` states the three **rules**
 | Rule | Its parts |
 | --- | --- |
 | **Git remote** | Which CLI agents use on the repository's git remote, or how they work on it without one: what step 2 finds. It covers pull requests and CI status. |
-| **Pull requests** | An agent may open a pull request for its own changes. Merging one takes explicit approval, from the human user or from an agent in charge of orchestrating the work. |
+| **Pull requests** | An agent may open a pull request for its own changes. Merging one takes explicit approval, from the human user or from an agent in charge of orchestrating the work. The repository's merge method, the one step 3 finds, with the command that merges that way. The merged branch leaves `origin`, deleted by that command or by the forge. |
 | **Code comments** | Comments describe the code as it is: what it does where that isn't obvious, and why. They carry no history of changes. History belongs in the commit message and the pull request description. |
 
 A rule **holds** when the file itself states every part of it, in whatever words and under whatever heading.
@@ -22,7 +22,7 @@ List the instruction files: `git ls-files -co --exclude-standard | grep -E '(^|/
 
 - **`CLAUDE.md` without `AGENTS.md`**: recommend renaming it to the root `AGENTS.md`, the name agents of every vendor read. On a yes, `git mv` it, fix the references to the old path that `git grep -n 'CLAUDE\.md'` finds, and the new file is the target. On a no, `CLAUDE.md` is the target.
 - **`CLAUDE.md` beside `AGENTS.md`**: one that only imports `AGENTS.md` (`@AGENTS.md`) or is a symlink to it stays. One with instructions of its own gets the recommendation to move them into `AGENTS.md`.
-- **Neither file**: step 4 creates `AGENTS.md`.
+- **Neither file**: step 5 creates `AGENTS.md`.
 
 A `CLAUDE.md` in any other directory gets the same recommendation, to an `AGENTS.md` beside it. Put every recommendation to the user in one question.
 
@@ -57,19 +57,38 @@ When the row's CLI answers that the host runs another forge than the list gave, 
 
 Done when you have the remote CLI, or the user's answer on working without one.
 
-## 3. Check the rules
+## 3. Find the merge method
+
+The **merge method** is how the repository's pull requests are merged: with a merge commit, a squash, a rebase, or what else the forge offers. The forge's settings list the methods it allows, and whether it deletes a merged branch itself:
+
+| Forge | Settings | Methods allowed | Deletes merged branches |
+| --- | --- | --- | --- |
+| GitHub | `gh repo view --json mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed,deleteBranchOnMerge` | the three `…Allowed` | `deleteBranchOnMerge` |
+| GitLab | `glab api projects/:id` | `merge_method` with `squash_option` | `remove_source_branch_after_merge` |
+| Forgejo, Gitea | `tea api repos/{owner}/{repo}` | the `allow_…` fields, `default_merge_style` | `default_delete_branch_after_merge` |
+
+The first of these that names one method settles it:
+
+1. The method the target already states, when the forge allows it.
+2. The settings, when they allow one method only or set a default.
+3. The default branch's history, when the last merged pull requests all landed the same way: compare `git log --first-parent` with the forge's list of merged pull requests.
+4. The user's answer, among the methods the forge allows where you could read them.
+
+Done when you have one merge method, and a yes or no on the forge deleting merged branches. Settings you cannot read count as a no.
+
+## 4. Check the rules
 
 Read the target and give each rule a verdict:
 
 - **holds**
-- **partial**: the file states a part of the rule and leaves another unstated, or states a part differently from the rule. Naming another CLI than step 2 found is stating it differently.
+- **partial**: the file states a part of the rule and leaves another unstated, or states a part differently from the rule. Naming another CLI than step 2 found, or another merge method than step 3 found, is stating it differently.
 - **missing**: no sentence of the file states a part of the rule, or there is no file.
 
-A sentence states a part of a rule only when it is about what the rule covers. A CLI named for issues alone, or a rule on how changes reach the main branch, states none: it stays, and the rule is missing.
+A sentence states a part of a rule only when it is about what the rule covers. A CLI named for issues alone, or a rule that every change goes through a pull request, states none: it stays, and the rule is missing.
 
 Done when each of the three rules has a verdict and, unless it is missing, the lines of the target the verdict rests on.
 
-## 4. Edit
+## 5. Edit
 
 Each rule that does not hold gets its section from [`SECTIONS.md`](SECTIONS.md), in the section's wording with its placeholders filled:
 
@@ -79,8 +98,8 @@ Each rule that does not hold gets its section from [`SECTIONS.md`](SECTIONS.md),
 
 Several added sections keep the order of `SECTIONS.md`.
 
-Done when a second pass of step 3 gives **holds** three times, and the working tree differs from `HEAD` only by the renames with their reference fixes, the cuts and the added sections.
+Done when a second pass of step 4 gives **holds** three times, and the working tree differs from `HEAD` only by the renames with their reference fixes, the cuts and the added sections.
 
-## 5. Report
+## 6. Report
 
-Tell the user, per rule, its verdict and the section you added, quoting everything you cut: it may have been a choice. Add how you found the remote CLI and whether its list command answered, and what became of each `CLAUDE.md`. The edits stay uncommitted, for the user to read first.
+Tell the user, per rule, its verdict and the section you added, quoting everything you cut: it may have been a choice. Add how you found the remote CLI and whether its list command answered, what settled the merge method, and what became of each `CLAUDE.md`. The edits stay uncommitted, for the user to read first.
