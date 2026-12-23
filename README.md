@@ -21,7 +21,7 @@ To update, run `npx skills@latest update`, and `add` again to pick up new skills
 
 ### As a Claude Code plugin (deprecated)
 
-The plugin is deprecated in favor of the `skills` CLI, which installs the same skills for every agent. It still installs and updates, but new installations should use the CLI.
+The plugin is deprecated in favor of the `skills` CLI, which installs the same skills for every agent. It still installs, but new installations should use the CLI.
 
 To move off it, uninstall the plugin at each scope you installed it at, then install with the `skills` CLI as above. With both, Claude Code has every skill twice.
 
@@ -38,17 +38,6 @@ To install the plugin all the same:
 ```
 
 The skills run as `/marcusleg-skills:<name>`. The plugin declares Matt Pocock's skills (`mattpocock-skills` from the `mattpocock` marketplace) as a dependency, so installing it installs them too.
-
-Updating the plugin takes a detour for now. Claude Code can't refresh this marketplace yet: this repository uses git's SHA-256 object format, and `claude plugin marketplace update marcusleg` fails with "GitHub didn't say whether this is still the same repository" ([anthropics/claude-code#117873](https://github.com/anthropics/claude-code/issues/117873), tracked in [#6](https://github.com/marcusleg/skills/issues/6)). Until that is fixed, bring Claude Code's copy of the marketplace up to date by hand, then update as usual:
-
-```sh
-m=~/.claude/plugins/marketplaces/marcusleg
-git -C "$m" fetch --depth=1 origin main
-git -C "$m" reset --hard origin/main
-claude plugin update marcusleg-skills@marcusleg --scope <scope>
-```
-
-Run the last command in each project that installs the plugin, with the scope it was installed at, then restart Claude Code there.
 
 ## Requirements
 
