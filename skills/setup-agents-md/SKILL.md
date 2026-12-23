@@ -11,7 +11,7 @@ This skill makes sure a repository's root `AGENTS.md` states the three **rules**
 | Rule | Its parts |
 | --- | --- |
 | **Git remote** | Which CLI agents use on the repository's git remote, or how they work on it without one: what step 2 finds. It covers pull requests and CI status. |
-| **Pull requests** | An agent may open a pull request for its own changes. Merging one takes explicit approval, from the human user or from an agent in charge of orchestrating the work. The repository's merge method, the one step 3 finds, with the command that merges that way. The merged branch leaves `origin`, deleted by that command or by the forge. |
+| **Pull requests** | An agent may open a pull request for its own changes, or ask for one where someone else opens them. Merging one takes explicit approval, from the human user or from an agent in charge of orchestrating the work. The repository's merge method, the one step 3 finds, and how to merge that way: by the remote CLI, or by whoever merges without one. The merged branch leaves `origin`, deleted by the merge, by the forge or by a `git push`. |
 | **Code comments** | Comments describe the code as it is: what it does where that isn't obvious, and why. They carry no history of changes. History belongs in the commit message and the pull request description. |
 
 A rule **holds** when the file itself states every part of it, in whatever words and under whatever heading.
@@ -34,10 +34,11 @@ The **forge** is the service the remote is on, and `<host>` the host in `git rem
 
 1. The host itself: `github.com` is GitHub, `gitlab.com` is GitLab, `codeberg.org` is Forgejo.
 2. The heading of `docs/agents/issue-tracker.md`: `# Issue tracker: <forge>`.
-3. A CLI of the table below whose sign-in check lists the host.
-4. The user's answer.
+3. The forge the target already names.
+4. A CLI of the table below whose sign-in check lists the host.
+5. The user's answer.
 
-The CLI has **candidates**, in this order: the one the target already names, whichever it is, then the forge's row here.
+A target that already says how agents work on the remote without a CLI settles the rest of this step: that stands. Otherwise the CLI has **candidates**, in this order: the one the target already names, whichever it is, then the forge's row here.
 
 | Forge | CLI | Signed in to `<host>`? | Lists the pull requests |
 | --- | --- | --- | --- |
@@ -51,11 +52,11 @@ Forgejo has two rows: the one signed in to the host comes first. A candidate out
 The remote CLI is the first candidate whose list command answers in the repository without an error: a repository with no open pull request lists none. When none answers:
 
 - **The row's CLI is installed**, but not signed in or unable to reach the repository: it stands, with the failure in your report.
-- **No candidate is installed, or the forge has no row**: ask the user which CLI agents use on the remote, or how they open pull requests and check CI status with no CLI: an MCP server, the forge's API, handing the branch to the user.
+- **Otherwise**, with the row's CLI not installed or the forge without a row: ask the user which CLI agents use on the remote, or how they open a pull request, check CI status and merge with no CLI: an MCP server, the forge's API, handing the branch to the user.
 
 When the row's CLI answers that the host runs another forge than the list gave, settle the forge again from the list's next item.
 
-Done when you have the remote CLI, or the user's answer on working without one.
+Done when you have the remote CLI, or the target's or the user's word on working without one.
 
 ## 3. Find the merge method
 
