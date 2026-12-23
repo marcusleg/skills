@@ -1,6 +1,6 @@
 ---
 name: setup-agents-md
-description: Check a repository's AGENTS.md for the CLI of its git remote, the pull request rule and the code comment rule, and add or correct what is missing. Leaves no CLAUDE.md behind: it is renamed to AGENTS.md, or deleted where it only points to it.
+description: Check a repository's AGENTS.md for the CLI of its git remote, the pull request rule and the code comment rule, and add or correct what is missing. Leaves no CLAUDE.md behind, renaming it to AGENTS.md or deleting it where it only points to it.
 disable-model-invocation: true
 ---
 

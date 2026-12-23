@@ -14,7 +14,7 @@ Failures follow the rule in the setup of [`SKILL.md`](SKILL.md).
 
    - `<title>`: a few words naming the task, such as `#941 triage`.
    - `<model>`: the one the user names, otherwise `opus`.
-   - `<task>`: the user's request, complete on its own: a slash command such as `/mattpocock-skills:triage #941`, or a sentence carrying every issue, PR and link the request mentions. Then, so the errand reaches the user through the attention list ([`ATTENTION.md`](ATTENTION.md)), append: `When you need the user, write your question here, then send human attention needed <slug>: <what you need, in a few words> with hc send to the foreman.address label of your own terminal (hc get with your HC_TERMINAL_ID), and end your turn.`
+   - `<task>`: the user's request, complete on its own: a slash command such as `/triage #941`, or a sentence carrying every issue, PR and link the request mentions. Then, so the errand reaches the user through the attention list ([`ATTENTION.md`](ATTENTION.md)), append: `When you need the user, write your question here, then send human attention needed <slug>: <what you need, in a few words> with hc send to the foreman.address label of your own terminal (hc get with your HC_TERMINAL_ID), and end your turn.`
 
 Done when `hc get <terminal>` shows it `live` with those labels. Report its title, model and terminal address.
 

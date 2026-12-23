@@ -22,3 +22,23 @@ jobs:
       # Needs no sign-in. Warnings pass: the plugin has no icon.
       - name: Validate Plugin
         run: claude plugin validate .
+
+  install:
+    name: Install With The Skills CLI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # Installs every skill into an empty directory, the way `npx skills add`
+      # does, and compares what arrived with `skills/`. The CLI skips a skill
+      # whose frontmatter is not strict YAML, which `claude plugin validate`
+      # lets pass. Unpinned on purpose, like Claude Code above.
+      - name: Install Skills
+        env:
+          DISABLE_TELEMETRY: "1"
+        run: |
+          cd "$(mktemp -d)"
+          npx --yes skills@latest add "$GITHUB_WORKSPACE" --skill '*' --agent universal --yes
+          diff <(ls "$GITHUB_WORKSPACE/skills") <(ls .agents/skills)
