@@ -6,7 +6,7 @@ Opinionated agent skills for automated agentic workflows, built on [Matt Pocock'
 
 ## Installation
 
-There are two ways. Pick one per agent: with both, the agent has every skill twice.
+Install the skills with the `skills` CLI. The Claude Code plugin is deprecated.
 
 ### With the `skills` CLI, for any agent
 
@@ -19,7 +19,19 @@ npx skills@latest add marcusleg/skills -a <agent>
 
 To update, run `npx skills@latest update`, and `add` again to pick up new skills.
 
-### As a Claude Code plugin
+### As a Claude Code plugin (deprecated)
+
+The plugin is deprecated in favor of the `skills` CLI, which installs the same skills for every agent. It still installs and updates, but new installations should use the CLI.
+
+To move off it, uninstall the plugin at each scope you installed it at, then install with the `skills` CLI as above. With both, Claude Code has every skill twice.
+
+```sh
+claude plugin uninstall marcusleg-skills@marcusleg --scope <scope> --prune
+```
+
+`--prune` also removes Matt Pocock's plugin where nothing else needs it: the `skills` CLI installs his skills too. In a repository that enables the plugin in `.claude/settings.json`, the [`declaude`](skills/declaude/SKILL.md) skill makes the whole move.
+
+To install the plugin all the same:
 
 ```
 /plugin install marcusleg-skills --marketplace marcusleg/skills
@@ -47,7 +59,7 @@ Run the last command in each project that installs the plugin, with the scope it
 
 ## Layout
 
-- `.claude-plugin/marketplace.json`: the `marcusleg` marketplace, which lists the single plugin at the repo root.
+- `.claude-plugin/marketplace.json`: the `marcusleg` marketplace, which lists the single plugin at the repo root. The plugin is deprecated: both manifests say so in their descriptions.
 - `.claude-plugin/plugin.json`: the `marcusleg-skills` plugin, its version and its dependency on `mattpocock-skills@mattpocock`. Installed copies of the plugin update only when the version goes up.
 - `skills/<name>/SKILL.md`: one directory per skill. Claude Code and the `skills` CLI both find these on their own, so they don't need to be listed in a manifest.
 - `skills/<name>/agent-command.sh`: prints the command that starts an agent in the harness a session runs in. A harness the skills should learn goes in here, and in the foreman's `start-agent.sh`, which gives the agent its task. Every skill that starts agents ships its own copy of `agent-command.sh`, since a skill is installed as a directory of its own. Edit one and copy it over the others.
@@ -56,7 +68,7 @@ Run the last command in each project that installs the plugin, with the scope it
 
 ## Skills
 
-Each skill runs as `/<name>`, or as `/marcusleg-skills:<name>` from the plugin.
+Each skill runs as `/<name>`, or as `/marcusleg-skills:<name>` from the deprecated plugin.
 
 - [`review-loop-and-merge`](skills/review-loop-and-merge/SKILL.md): puts the current branch's open PR through up to 3 review rounds by a reviewer agent in herdr, resolves the reviewer's nits, then merges the PR once CI is green. Running it is your permission to merge: it does not ask again. It expects the repository's CI to report checks on the PR.
 - [`foreman`](skills/foreman/SKILL.md): dispatches each unblocked `ready-for-agent` issue to an implementer in its own worktree, at most 4 at a time across repositories. Each implementer works the issue through `review-loop-and-merge` to a merged PR; the foreman cleans up after it, runs errands (any other task you hand it for another agent) and keeps an attention list of the agents that need you. Its agents run without a pane, under the foreman in herdr's agent list; one that needs you gets a tab in the foreman's space until you're done with it. Run it from a repository's main checkout as `/loop 20m /foreman`. The repository needs its issues on GitHub and Matt Pocock's skills set up; the ready label is your permission for the implementers to merge. Closing the foreman's tab leaves its agents running, and the next foreman adopts them. herdr's `terminal.kill` on the foreman ends the agents it started that have no tab at that moment.
