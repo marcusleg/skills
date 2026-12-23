@@ -4,13 +4,13 @@
     "name": "Marcus Legendre",
     "url": "https://github.com/marcusleg"
   },
-  "description": "Opinionated skills for automated agentic workflows, built on Matt Pocock's skills, as an installable Claude Code plugin.",
+  "description": "Deprecated: install these skills with the skills CLI instead (npx skills@latest add marcusleg/skills). Opinionated skills for automated agentic workflows, built on Matt Pocock's skills, as an installable Claude Code plugin.",
   "allowCrossMarketplaceDependenciesOn": ["mattpocock"],
   "plugins": [
     {
       "name": "marcusleg-skills",
       "source": "./",
-      "description": "Opinionated skills for automated agentic workflows, built on Matt Pocock's skills: agents pick up ready issues, review each other's pull requests and merge them."
+      "description": "Deprecated: install these skills with the skills CLI instead (npx skills@latest add marcusleg/skills). Opinionated skills for automated agentic workflows, built on Matt Pocock's skills: agents pick up ready issues, review each other's pull requests and merge them."
     }
   ]
 }
