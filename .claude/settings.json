@@ -1,7 +1,4 @@
 {
-  "enabledPlugins": {
-    "mattpocock-skills@mattpocock": true
-  },
   "hooks": {
     "PreToolUse": [
       {
@@ -15,5 +12,9 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "mattpocock-skills@mattpocock": true,
+    "marcusleg-skills@marcusleg": true
   }
 }
