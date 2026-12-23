@@ -60,13 +60,15 @@ Done when you have the remote CLI, or the target's or the user's word on working
 
 ## 3. Find the merge method
 
-The **merge method** is how the repository's pull requests are merged: with a merge commit, a squash, a rebase, or what else the forge offers. The forge's settings list the methods it allows, and whether it deletes a merged branch itself:
+The **merge method** is how the repository's pull requests are merged: with a merge commit, a squash, a rebase, or what else the forge offers. The forge's settings list the methods it allows, and on GitHub whether the forge deletes a merged branch itself:
 
 | Forge | Settings | Methods allowed | Deletes merged branches |
 | --- | --- | --- | --- |
 | GitHub | `gh repo view --json mergeCommitAllowed,squashMergeAllowed,rebaseMergeAllowed,deleteBranchOnMerge` | the three `…Allowed` | `deleteBranchOnMerge` |
-| GitLab | `glab api projects/:id` | `merge_method` with `squash_option` | `remove_source_branch_after_merge` |
-| Forgejo, Gitea | `tea api repos/{owner}/{repo}` | the `allow_…` fields, `default_merge_style` | `default_delete_branch_after_merge` |
+| GitLab | `glab api projects/:id` | `merge_method` with `squash_option` | counts as a no |
+| Forgejo, Gitea | `tea api repos/{owner}/{repo}` | the `allow_…` fields, `default_merge_style` | counts as a no |
+
+GitLab's and Forgejo's own settings for it only preset the merge form, which a merge from the CLI may not go through.
 
 The first of these that names one method settles it:
 
@@ -75,7 +77,7 @@ The first of these that names one method settles it:
 3. The default branch's history, when the last merged pull requests all landed the same way: compare `git log --first-parent` with the forge's list of merged pull requests.
 4. The user's answer, among the methods the forge allows where you could read them.
 
-Done when you have one merge method, and a yes or no on the forge deleting merged branches. Settings you cannot read count as a no.
+Done when you have one merge method, and a yes or no on the forge deleting merged branches. Settings you cannot read count as a no, as they do with `fj` and no `tea`.
 
 ## 4. Check the rules
 
